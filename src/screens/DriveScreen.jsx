@@ -14,6 +14,8 @@ import { addDriving, addTrip, useDriverDays, dayStats } from '../lib/driverDay.j
 import { usePrefs, setPrefs, isDataSaver, useDataSaver } from '../lib/prefs.js';
 import { haptic } from '../lib/haptics.js';
 import { useAuth } from '../lib/auth.jsx';
+import DriverFeedback from '../components/DriverFeedback.jsx';
+import { isDemo } from '../lib/supabase.js';
 import { Avatar, Segmented, navigate } from '../components/ui.jsx';
 
 // Sending the jeepney's position: often while moving (riders' arrival times
@@ -546,6 +548,8 @@ export default function DriveScreen({ route, userId, driver, visible, jeepneys =
             </span>
             <Icon name="chevron" size={18} className="menu-chevron" />
           </button>
+
+          {!isDemo && <DriverFeedback />}
 
           <div className="voice-setting">
             <span className="label icon-label"><Icon name="chat" size={16} />{' '}{t("Voice announcements")}</span>

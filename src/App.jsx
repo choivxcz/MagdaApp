@@ -15,6 +15,8 @@ import SavedScreen from './screens/SavedScreen.jsx';
 import MoreScreen from './screens/MoreScreen.jsx';
 // Only drivers need the Drive tab: riders never download it.
 const DriveScreen = lazy(() => import('./screens/DriveScreen.jsx'));
+// Family following a shared trip: a small page of its own.
+const FollowScreen = lazy(() => import('./screens/FollowScreen.jsx'));
 const CommunityScreen = lazy(() => import('./screens/CommunityScreen.jsx'));
 import { PageSkeleton } from './components/ui.jsx';
 import OfflineRibbon from './components/OfflineRibbon.jsx';
@@ -80,7 +82,8 @@ function Shell() {
   const saver = useDataSaver();
   const [tracking, setTracking] = useState(false);
   const pollMs = current === 'map' ? (tracking ? 5000 : 12000) : current === 'drive' ? 15000 : 20000;
-  const live = useJeepneys(route, !gate && (current === 'map' || current === 'routes' || current === 'drive'), saver ? Math.max(10000, pollMs * 2) : pollMs);
+  const following = tab === 'follow' && !!sub;
+  const live = useJeepneys(route, !gate && !following && (current === 'map' || current === 'routes' || current === 'drive'), saver ? Math.max(10000, pollMs * 2) : pollMs);
 
   const openOnMap = useCallback((request) => {
     setMapRequest({ ...request, at: Date.now() });
@@ -94,6 +97,8 @@ function Shell() {
     </div>
   );
 
+  // A shared-trip link works for anyone, without onboarding or signing in.
+  if (following) return <Suspense fallback={<div className="splash"><Logo size={84} /></div>}><FollowScreen token={sub} route={route} /></Suspense>;
   if (gate === 'onboarding') return <Onboarding />;
   if (gate === 'loading') return <div className="splash"><Logo size={84} /><p>Sakay Laguna</p></div>;
   if (gate === 'recovery') return <NewPasswordScreen />;

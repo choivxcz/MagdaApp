@@ -1995,3 +1995,355 @@ grant execute on function public.admin_update_post(uuid, text, text, text[], num
 alter table public.ride_reports drop constraint if exists ride_reports_category_check;
 alter table public.ride_reports add constraint ride_reports_category_check
   check (category in ('overpricing', 'harassment', 'reckless', 'rude', 'other', 'missing_route', 'wrong_route', 'route_problem', 'feedback'));
+
+
+-- =====================================================================
+-- 17. Rider safety and feedback:
+--   a. "Share my trip live": a rider sends a link to family; it shows where
+--      they are until they arrive. The link is a random token; it stops
+--      showing the position when the trip ends or after 3 hours, and is
+--      deleted after a day.
+--   b. Ride ratings: thumbs up/down with a few tags, one per rider per
+--      driver per day. Riders see a driver's share of thumbs-up (once 5
+--      people rated); drivers see their own tags; the admin sees all.
+--   c. Lost and found: a rider reports what they left in a jeepney; the
+--      drivers of that plate (or of the route, if the plate is unknown)
+--      see it and can say where to pick it up.
+-- =====================================================================
+
+-- ----- a. Share my trip live -----
+create table if not exists public.live_shares (
+  token      uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  rider_name text not null check (char_length(rider_name) <= 40),
+  dest_label text check (char_length(dest_label) <= 120),
+  dest_lat   double precision check (dest_lat between -90 and 90),
+  dest_lng   double precision check (dest_lng between -180 and 180),
+  lat        double precision check (lat between -90 and 90),
+  lng        double precision check (lng between -180 and 180),
+  started_at timestamptz not null default now(),
+  updated_at timestamptz,
+  ends_at    timestamptz not null default now() + interval '3 hours',
+  ended      boolean not null default false
+);
+create index if not exists live_shares_user_idx on public.live_shares (user_id, started_at desc);
+alter table public.live_shares enable row level security;
+revoke all on public.live_shares from anon, authenticated;
+
+create or replace function public.start_live_share(p_dest_label text, p_dest_lat double precision, p_dest_lng double precision)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_token uuid;
+begin
+  if v_user is null then raise exception 'Sign in to share your trip.'; end if;
+  if (select count(*) from public.live_shares where user_id = v_user and started_at > now() - interval '1 day') >= 10 then
+    raise exception 'You have shared 10 trips today. Please try again tomorrow.';
+  end if;
+  delete from public.live_shares where started_at < now() - interval '1 day';
+  update public.live_shares set ended = true where user_id = v_user and not ended;
+  insert into public.live_shares (user_id, rider_name, dest_label, dest_lat, dest_lng)
+  values (v_user, public.public_name(v_user), left(nullif(trim(p_dest_label), ''), 120),
+          round(p_dest_lat::numeric, 5), round(p_dest_lng::numeric, 5))
+  returning token into v_token;
+  return v_token;
+end;
+$$;
+revoke all on function public.start_live_share(text, double precision, double precision) from public, anon;
+grant execute on function public.start_live_share(text, double precision, double precision) to authenticated;
+
+create or replace function public.update_live_share(p_token uuid, p_lat double precision, p_lng double precision)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.live_shares
+     set lat = round(p_lat::numeric, 5), lng = round(p_lng::numeric, 5), updated_at = now()
+   where token = p_token and user_id = auth.uid() and not ended and ends_at > now();
+  return found;
+end;
+$$;
+revoke all on function public.update_live_share(uuid, double precision, double precision) from public, anon;
+grant execute on function public.update_live_share(uuid, double precision, double precision) to authenticated;
+
+create or replace function public.end_live_share(p_token uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.live_shares set ended = true where token = p_token and user_id = (select auth.uid());
+$$;
+revoke all on function public.end_live_share(uuid) from public, anon;
+grant execute on function public.end_live_share(uuid) to authenticated;
+
+-- What the person with the link sees. No position once the trip is over.
+create or replace function public.get_live_share(p_token uuid)
+returns table (rider_name text, dest_label text, dest_lat double precision, dest_lng double precision,
+               lat double precision, lng double precision, updated_at timestamptz, live boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select s.rider_name, s.dest_label, s.dest_lat, s.dest_lng,
+         case when not s.ended and s.ends_at > now() then s.lat end,
+         case when not s.ended and s.ends_at > now() then s.lng end,
+         s.updated_at,
+         not s.ended and s.ends_at > now()
+    from public.live_shares s
+   where s.token = p_token and s.started_at > now() - interval '1 day';
+$$;
+revoke all on function public.get_live_share(uuid) from public;
+grant execute on function public.get_live_share(uuid) to anon, authenticated;
+
+-- ----- b. Ride ratings -----
+create table if not exists public.ride_ratings (
+  driver_id  uuid not null references public.drivers (user_id) on delete cascade,
+  rider_id   uuid not null references auth.users (id) on delete cascade,
+  day        date not null default ((now() at time zone 'Asia/Manila')::date),
+  good       boolean not null,
+  tags       text[] not null default '{}' check (cardinality(tags) <= 5
+               and tags <@ array['safe', 'fare', 'friendly', 'clean', 'waited', 'reckless', 'overcharged', 'rude', 'overloaded']::text[]),
+  created_at timestamptz not null default now(),
+  primary key (driver_id, rider_id, day)
+);
+create index if not exists ride_ratings_driver_idx on public.ride_ratings (driver_id, created_at desc);
+alter table public.ride_ratings enable row level security;
+revoke all on public.ride_ratings from anon, authenticated;
+
+-- One rating per rider per driver per day; rating again changes it.
+create or replace function public.rate_driver(p_driver_id uuid, p_good boolean, p_tags text[] default '{}')
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := public.require_member();
+begin
+  if p_driver_id = v_user then raise exception 'You can’t rate yourself.'; end if;
+  if not exists (select 1 from public.drivers d where d.user_id = p_driver_id and d.approved) then
+    raise exception 'That jeepney isn’t in the app anymore.';
+  end if;
+  if (select count(*) from public.ride_ratings where rider_id = v_user and created_at > now() - interval '1 day') >= 20 then
+    raise exception 'You have rated 20 rides today. Thank you!';
+  end if;
+  insert into public.ride_ratings (driver_id, rider_id, good, tags)
+  values (p_driver_id, v_user, p_good, coalesce(p_tags, '{}'))
+  on conflict (driver_id, rider_id, day) do update set good = excluded.good, tags = excluded.tags, created_at = now();
+end;
+$$;
+revoke all on function public.rate_driver(uuid, boolean, text[]) from public, anon;
+grant execute on function public.rate_driver(uuid, boolean, text[]) to authenticated;
+
+-- What riders see on a driver's card (last 90 days). The share is only
+-- given from 5 ratings up, and only the good tags are public.
+create or replace function public.driver_rating(p_driver_id uuid)
+returns table (total int, good int, top_tags text[])
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with r as (
+    select * from public.ride_ratings where driver_id = p_driver_id and created_at > now() - interval '90 days'
+  )
+  select count(*)::int,
+         case when count(*) >= 5 then count(*) filter (where r.good)::int end,
+         case when count(*) >= 5 then array(
+           select t from r, unnest(r.tags) t where t in ('safe', 'fare', 'friendly', 'clean', 'waited')
+           group by t order by count(*) desc, t limit 3
+         ) else '{}'::text[] end
+    from r;
+$$;
+revoke all on function public.driver_rating(uuid) from public;
+grant execute on function public.driver_rating(uuid) to anon, authenticated;
+
+-- A driver's own ratings (last 30 days), every tag counted. No rider names.
+create or replace function public.my_driver_rating()
+returns table (total int, good int, tags jsonb)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with r as (
+    select * from public.ride_ratings where driver_id = (select auth.uid()) and created_at > now() - interval '30 days'
+  )
+  select count(*)::int, count(*) filter (where r.good)::int,
+         coalesce((select jsonb_object_agg(t, n) from (select t, count(*) n from r, unnest(r.tags) t group by t) x), '{}'::jsonb)
+    from r;
+$$;
+revoke all on function public.my_driver_rating() from public, anon;
+grant execute on function public.my_driver_rating() to authenticated;
+
+create or replace function public.admin_driver_ratings()
+returns table (driver_id uuid, full_name text, plate text, total int, good int, tags jsonb)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then raise exception 'Admins only.'; end if;
+  return query
+  select d.user_id, d.full_name, d.plate, count(r.*)::int, count(r.*) filter (where r.good)::int,
+         coalesce((select jsonb_object_agg(t, n) from (select t, count(*) n from public.ride_ratings rr, unnest(rr.tags) t
+                   where rr.driver_id = d.user_id and rr.created_at > now() - interval '30 days' group by t) x), '{}'::jsonb)
+    from public.drivers d
+    left join public.ride_ratings r on r.driver_id = d.user_id and r.created_at > now() - interval '30 days'
+   where d.approved
+   group by d.user_id, d.full_name, d.plate
+   order by count(r.*) filter (where not r.good) desc, d.full_name;
+end;
+$$;
+revoke all on function public.admin_driver_ratings() from public, anon;
+grant execute on function public.admin_driver_ratings() to authenticated;
+
+-- ----- c. Lost and found -----
+create table if not exists public.lost_items (
+  id          uuid primary key default gen_random_uuid(),
+  reporter    uuid not null references auth.users (id) on delete cascade,
+  route_id    text not null check (char_length(route_id) <= 60),
+  plate       text check (char_length(plate) <= 20),
+  lost_on     date not null,
+  lost_time   text check (char_length(lost_time) <= 40),
+  item        text not null check (char_length(item) between 3 and 120),
+  details     text check (char_length(details) <= 500),
+  status      text not null default 'open' check (status in ('open', 'found', 'returned', 'closed')),
+  driver_note text check (char_length(driver_note) <= 300),
+  found_by    uuid references auth.users (id) on delete set null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists lost_items_reporter_idx on public.lost_items (reporter, created_at desc);
+create index if not exists lost_items_route_idx on public.lost_items (route_id, status, created_at desc);
+alter table public.lost_items enable row level security;
+revoke all on public.lost_items from anon, authenticated;
+
+-- Plates are compared without spaces or dashes, in capitals.
+create or replace function public.plate_key(p text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$ select nullif(upper(regexp_replace(coalesce(p, ''), '[^A-Za-z0-9]', '', 'g')), '') $$;
+
+create or replace function public.report_lost_item(p_route_id text, p_plate text, p_lost_on date, p_lost_time text, p_item text, p_details text)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := public.require_member();
+  v_id uuid;
+begin
+  if p_lost_on > (now() at time zone 'Asia/Manila')::date or p_lost_on < (now() at time zone 'Asia/Manila')::date - 30 then
+    raise exception 'Choose a date within the last 30 days.';
+  end if;
+  if (select count(*) from public.lost_items where reporter = v_user and created_at > now() - interval '1 day') >= 5 then
+    raise exception 'You have reported 5 items today. Please try again tomorrow.';
+  end if;
+  insert into public.lost_items (reporter, route_id, plate, lost_on, lost_time, item, details)
+  values (v_user, left(p_route_id, 60), nullif(left(upper(trim(coalesce(p_plate, ''))), 20), ''), p_lost_on,
+          nullif(left(trim(coalesce(p_lost_time, '')), 40), ''), trim(p_item), nullif(trim(coalesce(p_details, '')), ''))
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+revoke all on function public.report_lost_item(text, text, date, text, text, text) from public, anon;
+grant execute on function public.report_lost_item(text, text, date, text, text, text) to authenticated;
+
+create or replace function public.my_lost_items()
+returns table (id uuid, plate text, lost_on date, lost_time text, item text, details text, status text, driver_note text, created_at timestamptz, updated_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select l.id, l.plate, l.lost_on, l.lost_time, l.item, l.details, l.status, l.driver_note, l.created_at, l.updated_at
+    from public.lost_items l where l.reporter = (select auth.uid()) order by l.created_at desc limit 50;
+$$;
+revoke all on function public.my_lost_items() from public, anon;
+grant execute on function public.my_lost_items() to authenticated;
+
+-- The reporter marks it returned (got it back) or closed (stop looking).
+create or replace function public.close_lost_item(p_id uuid, p_status text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_status not in ('returned', 'closed') then raise exception 'Unknown status.'; end if;
+  update public.lost_items set status = p_status, updated_at = now() where id = p_id and reporter = auth.uid();
+  if not found then raise exception 'Report not found.'; end if;
+end;
+$$;
+revoke all on function public.close_lost_item(uuid, text) from public, anon;
+grant execute on function public.close_lost_item(uuid, text) to authenticated;
+
+-- What an approved driver sees: open items for their plate, plus items on
+-- their route where the rider didn't know the plate (last 14 days).
+create or replace function public.driver_lost_items()
+returns table (id uuid, plate text, lost_on date, lost_time text, item text, details text, status text, driver_note text, for_my_plate boolean, created_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select l.id, l.plate, l.lost_on, l.lost_time, l.item, l.details, l.status, l.driver_note,
+         coalesce(public.plate_key(l.plate) = public.plate_key(d.plate), false), l.created_at
+    from public.lost_items l
+    join public.drivers d on d.user_id = (select auth.uid()) and d.approved
+   where l.created_at > now() - interval '14 days'
+     and l.status in ('open', 'found')
+     and (public.plate_key(l.plate) = public.plate_key(d.plate) or (l.plate is null and l.route_id = d.route_id))
+   order by coalesce(public.plate_key(l.plate) = public.plate_key(d.plate), false) desc, l.created_at desc
+   limit 30;
+$$;
+revoke all on function public.driver_lost_items() from public, anon;
+grant execute on function public.driver_lost_items() to authenticated;
+
+create or replace function public.driver_mark_found(p_id uuid, p_note text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_approved_driver() then raise exception 'Drivers only.'; end if;
+  if char_length(trim(coalesce(p_note, ''))) < 3 then raise exception 'Say where the rider can get it back.'; end if;
+  update public.lost_items
+     set status = 'found', driver_note = left(trim(p_note), 300), found_by = auth.uid(), updated_at = now()
+   where id = p_id and status in ('open', 'found');
+  if not found then raise exception 'That report is closed.'; end if;
+end;
+$$;
+revoke all on function public.driver_mark_found(uuid, text) from public, anon;
+grant execute on function public.driver_mark_found(uuid, text) to authenticated;
+
+create or replace function public.admin_lost_items()
+returns table (id uuid, plate text, lost_on date, lost_time text, item text, details text, status text, driver_note text, reporter_name text, created_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then raise exception 'Admins only.'; end if;
+  return query select l.id, l.plate, l.lost_on, l.lost_time, l.item, l.details, l.status, l.driver_note,
+                      coalesce((select p.full_name from public.profiles p where p.id = l.reporter), 'Unknown'), l.created_at
+    from public.lost_items l order by l.created_at desc limit 200;
+end;
+$$;
+revoke all on function public.admin_lost_items() from public, anon;
+grant execute on function public.admin_lost_items() to authenticated;

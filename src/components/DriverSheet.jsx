@@ -7,6 +7,9 @@ import { DIRECTIONS, seatStatus } from '../lib/directions.js';
 import { riderStatusText, statusOf } from '../lib/tripStatus.js';
 import { useDataSaver } from '../lib/prefs.js';
 import { t } from '../lib/i18n.js';
+import { useAuth } from '../lib/auth.jsx';
+import { driverRating, GOOD_TAGS } from '../lib/rides.js';
+import RateSheet from './RateSheet.jsx';
 
 function agoText(date) {
   const s = Math.max(0, Math.round((Date.now() - date.getTime()) / 1000));
@@ -22,6 +25,17 @@ export default function DriverSheet({ jeepId, jeep, onClose }) {
   const saver = useDataSaver();
   const [photosOn, setPhotosOn] = useState(!saver);
   const [error, setError] = useState('');
+  const { user } = useAuth();
+  const [rating, setRating] = useState(null);
+  const [ratingOpen, setRatingOpen] = useState(false);
+
+  // The driver's share of thumbs-up (shown from 5 ratings up). Tiny request.
+  useEffect(() => {
+    if (isDemo) return undefined;
+    let alive = true;
+    driverRating(jeepId).then((r) => alive && setRating(r)).catch(() => {});
+    return () => { alive = false; };
+  }, [jeepId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,9 +104,23 @@ export default function DriverSheet({ jeepId, jeep, onClose }) {
           ) : (
             <p className="hint">{t("This jeepney stopped sharing its location.")}</p>
           )}
+          {rating && rating.good != null && (
+            <p className="driver-rating">
+              <Icon name="thumb" size={16} />
+              <b>{t('{pct}% good rides', { pct: Math.round((rating.good / rating.total) * 100) })}</b>
+              <span className="sub">
+                {t('{n} ratings', { n: rating.total })}
+                {rating.topTags.length > 0 && ` · ${rating.topTags.map((k) => t(GOOD_TAGS[k] ?? k)).join(', ')}`}
+              </span>
+            </p>
+          )}
           {jeep && <p className="fineprint">{t("Location updated")}{' '}{agoText(jeep.updatedAt)}.</p>}
+          {user && !isDemo && user.id !== jeepId && (
+            <button className="btn small align-start" onClick={() => setRatingOpen(true)}><Icon name="thumb" size={14} /> {t('Rate this driver')}</button>
+          )}
         </div>
       </section>
+      {ratingOpen && <RateSheet jeep={{ id: jeepId, plate }} onClose={() => setRatingOpen(false)} onDone={() => driverRating(jeepId).then(setRating).catch(() => {})} />}
     </div>
   );
 }

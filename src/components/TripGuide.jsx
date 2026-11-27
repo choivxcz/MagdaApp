@@ -72,7 +72,7 @@ export function useTripGuide({ active, option, lines, dest, onPosition, onRerout
 const dirText = (d) => DIRECTIONS[d]?.label ?? '';
 
 // The banner at the top of the map during a trip.
-export function GuideBanner({ option, state, to, next, gpsError, voice, onVoice, onEnd, onReport }) {
+export function GuideBanner({ option, state, to, next, gpsError, voice, onVoice, onEnd, onReport, sharing, onShare, ridingPlate, onRate }) {
   const step = state && state.index < option.steps.length ? option.steps[state.index] : null;
   const phase = state?.phase ?? (option.steps[0]?.type === 'ride' ? 'wait' : option.steps[0]?.type ?? 'walk');
   const shown = step ?? option.steps[0];
@@ -109,7 +109,7 @@ export function GuideBanner({ option, state, to, next, gpsError, voice, onVoice,
     if (remaining <= 150) { tone = 'getoff'; title = t('Get off here!'); sub = t('Say “Para po!”'); } else if (remaining <= 500) {
       tone = 'prepare'; title = t('Get ready to get off'); sub = t('{d} to your babaan', { d: fmtMeters(remaining) });
     } else {
-      title = t('On the jeepney {dir}', { dir: dirText(shown.direction) });
+      title = ridingPlate ? t('On jeepney {plate}', { plate: ridingPlate }) : t('On the jeepney {dir}', { dir: dirText(shown.direction) });
       sub = t('{d} to your babaan. We’ll tell you when to get off.', { d: fmtMeters(remaining) });
     }
   }
@@ -127,6 +127,11 @@ export function GuideBanner({ option, state, to, next, gpsError, voice, onVoice,
         {!state?.done && <span className="guide-step">{t('Step {n} of {total}', { n: stepNo, total: option.steps.length })}</span>}
       </div>
       <div className="guide-actions">
+        {onShare && !state?.done && (
+          <button className={`icon-btn small ${sharing ? 'on' : ''}`} onClick={onShare} aria-label={sharing ? t('Sharing your trip live') : t('Share my trip live')} aria-pressed={!!sharing} title={sharing ? t('Sharing your trip live') : t('Share my trip live')}>
+            <Icon name="share" size={18} />
+          </button>
+        )}
         <button className="icon-btn small" onClick={onVoice} aria-label={voice === 'off' ? t('Turn voice on') : t('Turn voice off')} aria-pressed={voice !== 'off'}>
           <Icon name={voice === 'off' ? 'mute' : 'volume'} size={18} />
         </button>
@@ -134,7 +139,13 @@ export function GuideBanner({ option, state, to, next, gpsError, voice, onVoice,
           ? <button className="btn small primary" onClick={onEnd}>{t('Done')}</button>
           : <button className="btn small" onClick={onEnd}>{t('End')}</button>}
       </div>
-      {state?.done && <button className="link-btn small guide-report" onClick={onReport}>{t('Something wrong with your ride? Report it')}</button>}
+      {sharing && !state?.done && <span className="guide-sharing"><span className="live-dot" aria-hidden="true" /> {t('Sharing your trip live')}</span>}
+      {state?.done && (
+        <div className="guide-after">
+          {onRate && <button className="btn small primary" onClick={onRate}><Icon name="thumb" size={14} /> {t('Rate your ride')}</button>}
+          <button className="link-btn small" onClick={onReport}>{t('Something wrong with your ride? Report it')}</button>
+        </div>
+      )}
     </div>
   );
 }

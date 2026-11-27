@@ -23,6 +23,8 @@ import { copyText } from '../lib/share.js';
 const DriverApplyScreen = lazy(() => import('./DriverApplyScreen.jsx'));
 const AdminScreen = lazy(() => import('./AdminScreen.jsx'));
 const EarningsScreen = lazy(() => import('./EarningsScreen.jsx'));
+const LostAndFound = lazy(() => import('./RiderPages.jsx').then((m) => ({ default: m.LostAndFound })));
+const MyTrips = lazy(() => import('./RiderPages.jsx').then((m) => ({ default: m.MyTrips })));
 
 const APP_VERSION = '0.6.0';
 
@@ -34,6 +36,8 @@ export default function MoreScreen({ route, sub }) {
     case 'route-issue': return <RouteIssue />;
     case 'guidelines': return <Guidelines />;
     case 'support': return <Support />;
+    case 'lost': return <Suspense fallback={<PageSkeleton />}><LostAndFound route={route} /></Suspense>;
+    case 'trips': return <Suspense fallback={<PageSkeleton />}><MyTrips /></Suspense>;
     case 'account': return <Account />;
     case 'about': return <About />;
     case 'privacy': return <Privacy />;
@@ -129,6 +133,8 @@ function MoreMenu() {
         <MenuGroup title={t("Commute tools")}>
           <MenuRow icon="fare" title={t("Fare guide & calculator")} sub={t("Fares between every stop")} onClick={() => navigate('more/fares')} />
           <MenuRow icon="chat" title={t("Community")} sub={t("Tricycle routes, terminals, tips and chat from commuters")} onClick={() => navigate('community')} />
+          <MenuRow icon="history" title={t("My trips")} sub={t("Your past trips and fares this month (on this phone)")} onClick={() => navigate('more/trips')} />
+          <MenuRow icon="search" title={t("Lost and found")} sub={t("Left something in a jeepney? Tell the drivers")} onClick={() => navigate('more/lost')} />
           <MenuRow icon="report" title={t("Report a ride")} sub={t("Overcharging, harassment, reckless or rude driver")} onClick={() => navigate('more/report')} />
           <MenuRow icon="phone" title={t("Emergency hotline")} sub={t("Call 911 for police, fire or medical help")} href="tel:911" />
         </MenuGroup>
@@ -791,6 +797,10 @@ function Privacy() {
           <li><b>Community (optional):</b> tips, tricycle routes, terminals, comments, votes and chat messages you share. Others see only your first name (or “Anonymous commuter” if you choose it), never your email or photo. If you attach your spot to a tip, it is rounded to about 10 m. Chat messages show for 1 hour and are deleted after a day. You can delete what you posted at any time. Reports you send about posts are seen only by the admin, and the person you report isn’t told who reported them.</li>
           <li><b>“I’m waiting here” (optional):</b>{' '}{t("the spot where you wait, your direction and how many you are. On-duty drivers see it without your name. It ends after 20 minutes or when you cancel, and is deleted soon after.")}</li>
           <li><b>{t("Ride reports:")}</b>{' '}{t("what you report, linked to your account so we can follow up.")}</li>
+          <li><b>Share my trip live (optional):</b> while you share, your phone sends its spot about every 30 seconds. Anyone with the link sees it with your first name and destination, until you arrive, stop sharing, or 3 hours pass. Shares are deleted after a day.</li>
+          <li><b>Ride ratings:</b> your thumbs up or down and tags for a driver. The driver and the admin see the tags but never your name; riders see only the driver’s share of good rides (from 5 ratings up).</li>
+          <li><b>Lost and found:</b> what you lost, when, and the plate if you know it. Drivers of that jeepney (or of the route, if the plate is unknown) see it without your name, so they can answer where to pick it up.</li>
+          <li><b>My trips:</b> the trips you finish in trip mode and their fares stay on this phone only. Clear them any time in More → My trips.</li>
           <li><b>{t("Drivers only:")}</b> the jeepney’s location and passenger count during a trip. Only the latest position is kept; it is hidden when the trip ends. Phone, license and franchise numbers are seen only by the admin.</li>
           <li><b>{t("Drivers’ trip status")}</b> (loading at terminal, break, refueling, breakdown, last trip) is shown to riders during a trip.</li>
           <li><b>{t("Drivers’ earnings log:")}</b>{' '}{t("collected fares, diesel, boundary and other costs you enter. Only you can see it, not your operator or the admin. Trips, km and hours are counted on your phone.")}</li>

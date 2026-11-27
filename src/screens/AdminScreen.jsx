@@ -14,6 +14,7 @@ import {
 import AdminMfa, { useAdminAssurance } from '../components/AdminMfa.jsx';
 import routeData from '../data/route-magdalena-santa-cruz.json';
 import { useAppSettings, adminSetSetting, refreshSettings } from '../lib/settings.js';
+import { adminDriverRatings, adminLostItems, TAG_LABELS, LOST_STATUS } from '../lib/rides.js';
 import { DIRECTIONS, DIRECTION_KEYS } from '../lib/directions.js';
 
 const DRIVER_FILTERS = [
@@ -60,8 +61,8 @@ export default function AdminScreen() {
       <PageHeader title="Admin tools" back="more" />
       <div className="page-body">
         <p className="fineprint mfa-ok"><Icon name="shield" size={14} /> 2-step verification on</p>
-        <Segmented value={tab} onChange={setTab} options={[['drivers', 'Drivers'], ['reports', 'Rides'], ['community', 'Community'], ['tips', 'Tips'], ['sos', 'SOS'], ['settings', 'Settings']]} />
-        {tab === 'drivers' ? <Drivers onChange={reloadMe} /> : tab === 'reports' ? <Reports /> : tab === 'community' ? <CommunityAdmin /> : tab === 'tips' ? <Tips /> : tab === 'settings' ? <SettingsAdmin /> : <SosAlerts />}
+        <Segmented value={tab} onChange={setTab} options={[['drivers', 'Drivers'], ['reports', 'Rides'], ['community', 'Community'], ['tips', 'Tips'], ['sos', 'SOS'], ['feedback', 'Feedback'], ['settings', 'Settings']]} />
+        {tab === 'drivers' ? <Drivers onChange={reloadMe} /> : tab === 'reports' ? <Reports /> : tab === 'community' ? <CommunityAdmin /> : tab === 'tips' ? <Tips /> : tab === 'settings' ? <SettingsAdmin /> : tab === 'feedback' ? <FeedbackAdmin /> : <SosAlerts />}
       </div>
     </div>
   );
@@ -339,6 +340,60 @@ function CommunityAdmin() {
               <button className="btn small" onClick={() => act(() => adminBanUser(b.id, false))}>Unban</button>
             </div>
           ))}
+        </div>
+      ))}
+    </>
+  );
+}
+
+// Riders' ratings of each driver (last 30 days) and lost-item reports.
+function FeedbackAdmin() {
+  const [ratings, setRatings] = useState(null);
+  const [lost, setLost] = useState(null);
+  const [error, setError] = useState('');
+  const load = useCallback(async () => {
+    try {
+      const [r, l] = await Promise.all([adminDriverRatings(), adminLostItems()]);
+      setRatings(r);
+      setLost(l);
+      setError('');
+    } catch (e) {
+      setError(e.message);
+    }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  return (
+    <>
+      <div className="filter-chips">
+        <span className="label">Driver ratings (30 days)</span>
+        <button className="icon-btn small refresh" onClick={load} aria-label="Refresh"><Icon name="refresh" size={16} /></button>
+      </div>
+      {error && <p className="warn">{error}</p>}
+      {ratings === null ? <Skeleton rows={2} /> : (
+        <div className="menu-card">
+          {ratings.map((r) => (
+            <div key={r.driver_id} className="menu-row">
+              <span className="menu-text">
+                <span className="menu-title">{r.full_name} · {r.plate}</span>
+                <span className="menu-sub">
+                  {r.total ? `${Math.round((r.good / r.total) * 100)}% good · ${r.total} ratings · ${r.total - r.good} not good` : 'No ratings yet'}
+                  {Object.keys(r.tags ?? {}).length > 0 && ` · ${Object.entries(r.tags).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${TAG_LABELS[k] ?? k} ${n}`).join(', ')}`}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="filter-chips"><span className="label">Lost items</span></div>
+      {lost === null ? <Skeleton rows={2} /> : lost.length === 0 ? <p className="hint center">No lost items reported.</p> : lost.map((l) => (
+        <div key={l.id} className="card admin-card">
+          <div className="admin-card-title">
+            <b>{l.item}</b>
+            <span className="sub">{LOST_STATUS[l.status] ?? l.status} · {l.lostOn}{l.lostTime ? ` ${l.lostTime}` : ''}{l.plate ? ` · ${l.plate}` : ' · plate unknown'} · by {l.reporter_name}</span>
+          </div>
+          {l.details && <p className="body-text">{l.details}</p>}
+          {l.driverNote && <p className="sub">Driver: {l.driverNote}</p>}
         </div>
       ))}
     </>

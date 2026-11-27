@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import MapView, { MapButtons, GUIDE_COLOR, TRIKE_COLOR } from '../components/MapView.jsx';
 import Icon, { AiLogo } from '../components/Icon.jsx';
-import { projectOnRoute, sliceAlong } from '../lib/geo.js';
+import { projectOnRoute, sliceAlong, distanceMeters } from '../lib/geo.js';
 import { walkMinutes, walkingPath, roadPath } from '../lib/walking.js';
 import { useSakayan } from '../lib/useSakayan.js';
 import { peso } from '../lib/fare.js';
@@ -35,6 +35,11 @@ import { useWeather, describeWeather } from '../lib/weather.js';
 import { parseTripLink } from '../lib/share.js';
 import ShareSheet from '../components/ShareSheet.jsx';
 import { useTripGuide, GuideBanner, speak } from '../components/TripGuide.jsx';
+import RateSheet from '../components/RateSheet.jsx';
+import LiveShareSheet from '../components/LiveShareSheet.jsx';
+import { startLiveShare, updateLiveShare, endLiveShare, addMyTrip } from '../lib/rides.js';
+import { useArrivalAlert, chime, askNotifications } from '../lib/arrivalAlert.js';
+import { say } from '../lib/driverTools.js';
 import { stepLines } from '../lib/tripGuide.js';
 import { useAppSettings, serviceStatus } from '../lib/settings.js';
 import { t, tParts, currentLanguage } from '../lib/i18n.js';
@@ -215,6 +220,10 @@ export default function MapScreen({ route, jeepneys, error, request, visible, on
   const [selectedCp, setSelectedCp] = useState(null); // community route / terminal whose card is open
   const [sharing, setSharing] = useState(false);
   const [guiding, setGuiding] = useState(false); // trip mode (Start)
+  const [ridingJeep, setRidingJeep] = useState(null); // the jeepney the rider is on (trip mode)
+  const [rateJeep, setRateJeep] = useState(null); // open "How was your ride?"
+  const [liveShare, setLiveShare] = useState(null); // { token, open } while sharing the trip live
+  const lastShareSent = useRef(0);
   const settings = useAppSettings();
   const community = useCommunityPlaces(route.id);
   const weather = useWeather(routeCenterOf(route), visible && !isDemo);
@@ -381,6 +390,82 @@ export default function MapScreen({ route, jeepneys, error, request, visible, on
       setMsg({ kind: 'hint', text: t('You went another way, so we planned again from where you are.') });
     },
   });
+  // "Tell me when the jeep is near" (no GPS needed, uses the jeepney updates).
+  const alertMin = prefs.arrivalAlert ?? 0;
+  const nextEta = next ? (next.gap <= 100 ? 0 : minutes(next.gap)) : null;
+  useArrivalAlert({
+    want: alertMin, next, etaMin: nextEta, tripKey: option?.id ?? '',
+    onAlert: (j) => {
+      const text = nextEta === 0 ? t('Jeepney {plate} is arriving at your sakayan now.', { plate: j.plate }) : t('Jeepney {plate} is about {min} min from your sakayan.', { plate: j.plate, min: nextEta });
+      try { navigator.vibrate?.([200, 100, 200, 100, 400]); } catch { /* not supported */ }
+      chime();
+      if (voice !== 'off') say(text, voice);
+      if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try { new Notification('Sakay Laguna', { body: text, tag: 'sakay-arrival' }); } catch { /* not allowed here */ }
+      }
+      setMsg({ kind: 'ok', text });
+    },
+  });
+  function setAlert(min) {
+    haptic.tap();
+    setPrefs({ arrivalAlert: min });
+    if (min) askNotifications();
+  }
+
+  // Which jeepney the rider got on: the live one right next to them while riding.
+  useEffect(() => {
+    if (!guiding || ridingJeep || tripGuide.state?.phase !== 'ride' || !me) return;
+    const near = jeepneys
+      .filter((j) => !firstRide || j.direction === firstRide.direction)
+      .map((j) => ({ j, d: distanceMeters(me, [j.lng, j.lat]) }))
+      .sort((a, b) => a.d - b.d)[0];
+    if (near && near.d < 80) setRidingJeep({ id: near.j.id, plate: near.j.plate });
+  }, [guiding, me, jeepneys, tripGuide.state?.phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Arrived: keep it in My trips (on this phone) and stop sharing.
+  const arrived = !!tripGuide.state?.done;
+  useEffect(() => {
+    if (!arrived || !option) return;
+    const disc = fareMain === 'discounted';
+    addMyTrip({
+      from: from?.kind === 'gps' ? from.nearName ?? t('My location') : from?.label ?? '',
+      to: to?.label ?? '',
+      fare: disc ? option.fare.discounted + option.fare.tricycleDiscounted : option.fare.regular + option.fare.tricycle,
+      fareType: fareMain,
+      minutes: Math.round(option.minutes),
+      rides: option.rides,
+      plate: ridingJeep?.plate ?? null,
+    });
+    if (liveShare) stopLiveShare();
+  }, [arrived]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Share my trip live: send the rider's spot every 30 s (60 s with Data saver).
+  useEffect(() => {
+    if (!liveShare?.token || !me) return;
+    const every = isDataSaver() ? 60000 : 30000;
+    if (Date.now() - lastShareSent.current < every) return;
+    lastShareSent.current = Date.now();
+    updateLiveShare(liveShare.token, me).catch(() => { /* try again on the next spot */ });
+  }, [me, liveShare?.token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function shareLive() {
+    if (!user) return setMsg({ kind: 'signin', text: t('Sign in to share your trip live.') });
+    if (liveShare) return setLiveShare({ ...liveShare, open: true });
+    try {
+      const token = await startLiveShare(to);
+      lastShareSent.current = 0;
+      setLiveShare({ token, open: true });
+      haptic.success();
+    } catch (e) {
+      setMsg({ kind: 'warn', text: e.message });
+    }
+  }
+  function stopLiveShare() {
+    const token = liveShare?.token;
+    setLiveShare(null);
+    if (token) endLiveShare(token).catch(() => {});
+  }
+
   // Follow the rider on the map.
   useEffect(() => {
     if (!guiding || !map || !me) return;
@@ -391,6 +476,7 @@ export default function MapScreen({ route, jeepneys, error, request, visible, on
     if (!navigator.geolocation) return setMsg({ kind: 'warn', text: t('GPS is not available on this device.') });
     haptic.success();
     setGuiding(true);
+    setRidingJeep(null);
     setExpanded(false);
     setSelectedLm(null);
     setSelectedCp(null);
@@ -403,6 +489,7 @@ export default function MapScreen({ route, jeepneys, error, request, visible, on
   }, [guiding, plan, option, to]); // eslint-disable-line react-hooks/exhaustive-deps
   function endGuide() {
     setGuiding(false);
+    if (liveShare) stopLiveShare();
     haptic.tap();
   }
   // Is the jeepney running at this hour? (Times set by the admin.)
@@ -658,6 +745,8 @@ export default function MapScreen({ route, jeepneys, error, request, visible, on
             option={option} state={tripGuide.state} to={to} next={next} gpsError={tripGuide.gpsError} voice={voice}
             onVoice={() => setPrefs({ guideVoice: voice === 'off' ? 'on' : 'off' })}
             onEnd={endGuide} onReport={() => { endGuide(); navigate('more/report'); }}
+            sharing={!!liveShare} onShare={shareLive}
+            ridingPlate={ridingJeep?.plate ?? null} onRate={ridingJeep && user ? () => setRateJeep(ridingJeep) : null}
           />
         ) : pickTarget ? (
           <div className="pick-banner" role="status">
@@ -866,8 +955,16 @@ export default function MapScreen({ route, jeepneys, error, request, visible, on
           <div className={`next-jeep ${next ? '' : 'none'} ${next && next.gap <= 100 ? 'arriving' : ''}`}>
             <Icon name="clock" size={18} />
             {next
-              ? <span><b>{next.gap <= 100 ? t("Arriving now") : `Next jeepney in ~${minutes(next.gap)} min`}</b> · {next.plate} · {seatStatus(next).text}</span>
+              ? <span><b>{next.gap <= 100 ? t("Arriving now") : t('Next jeepney in ~{min} min', { min: minutes(next.gap) })}</b> · {next.plate} · {seatStatus(next).text}</span>
               : <span>{t("No jeepney heading your way right now.")}</span>}
+          </div>
+        )}
+        {firstRide && (
+          <div className="alert-row" role="group" aria-label={t('Alert me when a jeepney is near')}>
+            <span className="alert-label"><Icon name="volume" size={15} /> {t('Alert me when a jeep is')}</span>
+            {[[0, t('Off')], [2, t('{n} min away', { n: 2 })], [5, t('{n} min away', { n: 5 })], [10, t('{n} min away', { n: 10 })]].map(([n, label]) => (
+              <button key={n} type="button" className={`chip small ${alertMin === n ? 'on' : ''}`} aria-pressed={alertMin === n} onClick={() => setAlert(n)}>{label}</button>
+            ))}
           </div>
         )}
 
@@ -949,6 +1046,11 @@ export default function MapScreen({ route, jeepneys, error, request, visible, on
 
       {openJeepId && (
         <DriverSheet jeepId={openJeepId} jeep={jeepneys.find((j) => j.id === openJeepId) ?? null} onClose={closeJeep} />
+      )}
+
+      {rateJeep && <RateSheet jeep={rateJeep} onClose={() => setRateJeep(null)} />}
+      {liveShare?.open && (
+        <LiveShareSheet token={liveShare.token} to={to} onStop={() => { stopLiveShare(); setMsg({ kind: 'ok', text: t('Stopped sharing your trip.') }); }} onClose={() => setLiveShare({ ...liveShare, open: false })} />
       )}
 
       {sharing && option && (
