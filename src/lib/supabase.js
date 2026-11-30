@@ -16,3 +16,5 @@ export const supabase = url && key
   })
   : null;
 export const isDemo = !supabase;
+export const supabaseUrl = url;
+export const supabaseKey = key;

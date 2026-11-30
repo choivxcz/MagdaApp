@@ -1,11 +1,11 @@
-// Sends a chat question to Sakay AI (Gemini, on our server). If the AI is
+// Sends a chat question to Jeep-inoy AI (Gemini, on our server). If the AI is
 // not set up, busy, or the phone is offline, answers on the phone instead.
 import { Capacitor } from '@capacitor/core';
 import { answerOffline } from './offline.js';
 
 // The phone app has no server of its own, so it calls the website's.
 const API_URL = import.meta.env.VITE_ASSISTANT_URL
-  || (Capacitor.isNativePlatform() ? 'https://sakay-laguna.vercel.app/api/assistant' : '/api/assistant');
+  || (Capacitor.isNativePlatform() ? 'https://jeepinoy.vercel.app/api/assistant' : '/api/assistant');
 
 let aiPausedUntil = 0;
 

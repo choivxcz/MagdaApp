@@ -1,6 +1,6 @@
 # Security
 
-How Sakay Laguna protects riders, drivers and admins, and what the people
+How Jeep-inoy protects riders, drivers and admins, and what the people
 who run it must do. The GitHub repository is **public**, so this file and
 `supabase/schema.sql` are visible to everyone; the protection comes from
 the database rules, not from hiding the code.
@@ -74,7 +74,7 @@ These live in the dashboard, not in the code:
 4. **Authentication → Multi-Factor:** TOTP enabled (it is by default; admins
    need it).
 5. **Authentication → URL Configuration:** only the website and
-   `ph.sakaylaguna.app://auth/callback` as redirect URLs; no wildcards.
+   `ph.jeepinoy.app://auth/callback` as redirect URLs; no wildcards.
 6. **Storage → photos:** public, JPEG only, 2 MB limit (set by `setup:db`).
 
 ## Website and AI server
@@ -83,7 +83,7 @@ These live in the dashboard, not in the code:
   allows the app's own scripts and the services it uses, no framing
   (clickjacking), `nosniff`, HSTS, a strict referrer policy, and no camera
   or microphone access.
-- `/api/assistant` (Sakay AI) only accepts the real website and the phone
+- `/api/assistant` (Jeep-inoy AI) only accepts the real website and the phone
   apps (`ALLOWED_ORIGINS` adds more, e.g. a preview link), limits each
   address to 12 questions a minute and 150 a day, all users together to 240
   a minute, and refuses requests over 64 KB. The Gemini key never leaves the
@@ -94,7 +94,7 @@ These live in the dashboard, not in the code:
 
 - No cloud backup of app data (`allowBackup="false"`), so sign-in sessions
   aren't copied to backups.
-- Email links open the app through `ph.sakaylaguna.app://auth/callback`. A
+- Email links open the app through `ph.jeepinoy.app://auth/callback`. A
   custom scheme like this could in theory be claimed by another app on the
   same phone. A stronger option for later is Android App Links (a verified
   `https://` link, needs `/.well-known/assetlinks.json` on the website with

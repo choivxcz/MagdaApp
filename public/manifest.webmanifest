@@ -1,7 +1,7 @@
 {
-  "name": "Sakay Laguna",
-  "short_name": "Sakay Laguna",
-  "description": "Live jeepneys, free seats and fares for the Magdalena – Santa Cruz, Laguna route.",
+  "name": "Jeep-inoy",
+  "short_name": "Jeep-inoy",
+  "description": "Your jeepney, live on the map: where it is, free seats, fares and trip plans.",
   "start_url": "/#/map",
   "scope": "/",
   "display": "standalone",

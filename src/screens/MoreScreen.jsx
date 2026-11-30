@@ -147,7 +147,7 @@ function MoreMenu() {
 
         <MenuGroup title={t("App")}>
           <MenuRow icon="sliders" title={t("Preferences")} onClick={() => navigate('more/preferences')} />
-          <MenuRow icon="info" title={t("About Sakay Laguna")} onClick={() => navigate('more/about')} />
+          <MenuRow icon="info" title={t("About Jeep-inoy")} onClick={() => navigate('more/about')} />
           <MenuRow icon="shield" title={t("Privacy & data sources")} onClick={() => navigate('more/privacy')} />
         </MenuGroup>
 
@@ -158,7 +158,7 @@ function MoreMenu() {
           </MenuGroup>
         )}
 
-        <p className="fineprint center">{t("Sakay Laguna v")}{APP_VERSION}{' '}{t("· Student project · Not affiliated with LTFRB or any LGU")}</p>
+        <p className="fineprint center">{t("Jeep-inoy v")}{APP_VERSION}{' '}{t("· Student project · Not affiliated with LTFRB or any LGU")}</p>
       </div>
     </div>
   );
@@ -213,8 +213,8 @@ function Preferences() {
         <MenuGroup title={t("Trip mode & AI")}>
           <MenuRow icon="volume" title={t("Speak in trip mode")} sub={t("Says when your stop is near and when to get off")}
             right={<input type="checkbox" className="switch" checked={prefs.guideVoice !== 'off'} onChange={(e) => setPrefs({ guideVoice: e.target.checked ? 'on' : 'off' })} aria-label={t("Speak in trip mode")} />} />
-          <MenuRow icon="sparkle" title={t("Sakay AI assistant")} sub={t("The AI button on the map for questions about routes and fares")}
-            right={<input type="checkbox" className="switch" checked={prefs.showAssistant !== false} onChange={(e) => setPrefs({ showAssistant: e.target.checked })} aria-label={t("Sakay AI assistant")} />} />
+          <MenuRow icon="sparkle" title={t("Jeep-inoy AI assistant")} sub={t("The AI button on the map for questions about routes and fares")}
+            right={<input type="checkbox" className="switch" checked={prefs.showAssistant !== false} onChange={(e) => setPrefs({ showAssistant: e.target.checked })} aria-label={t("Jeep-inoy AI assistant")} />} />
         </MenuGroup>
         <DataSettings />
         <ShortcutSettings />
@@ -623,7 +623,7 @@ function Support() {
       <div className="page-body">
         {(contact.email || tel || contact.facebook) && (
           <MenuGroup title={t("Contact us")}>
-            {contact.email && <MenuRow icon="mail" title={t("Email")} sub={contact.email} href={`mailto:${contact.email}?subject=Sakay%20Laguna`} />}
+            {contact.email && <MenuRow icon="mail" title={t("Email")} sub={contact.email} href={`mailto:${contact.email}?subject=Jeep-inoy`} />}
             {tel && <MenuRow icon="phone" title={t("Call or text")} sub={contact.phone} href={`tel:${tel}`} />}
             {contact.facebook && <MenuRow icon="chat" title={t("Facebook page")} sub={t("Message us on Facebook")} href={contact.facebook} />}
           </MenuGroup>
@@ -645,7 +645,7 @@ function Support() {
         {contact.donate && (
           <MenuGroup title={t("Support the developer")}>
             <div className="inset">
-              <p className="body-text">{t("Sakay Laguna is a free student project. Every bit helps keep it free and running.")}</p>
+              <p className="body-text">{t("Jeep-inoy is a free student project. Every bit helps keep it free and running.")}</p>
               <div className="donate-box">
                 <span>{contact.donate}</span>
                 <button className="btn small" onClick={async () => { setCopied(await copyText(contact.donate)); }}>{copied ? t("Copied") : t("Copy")}</button>
@@ -763,9 +763,9 @@ function About() {
       <PageHeader title={t("About")} back="more" />
       <div className="page-body prose">
         <div className="about-logo"><Logo size={88} /></div>
-        <h2>{t("Sakay Laguna")}</h2>
+        <h2>{t("Jeep-inoy")}</h2>
         <p>
-          A free commuter app for the Magdalena – Santa Cruz, Laguna jeepney route. Search any place and it tells you how to
+          A free commuter app for jeepney riders and drivers, starting with the Magdalena – Santa Cruz route in Laguna. Search any place and it tells you how to
           get there: where to walk, where to wait (sakayan), which jeepney to ride, where to get off (babaan), when a tricycle
           makes sense, and about how much it costs. See jeepneys live on the map, how many seats are free, and when the next one reaches you.
         </p>
@@ -801,7 +801,7 @@ function Privacy() {
           <li><b>Ride ratings:</b> your thumbs up or down and tags for a driver. The driver and the admin see the tags but never your name; riders see only the driver’s share of good rides (from 5 ratings up).</li>
           <li><b>Lost and found:</b> what you lost, when, and the plate if you know it. Drivers of that jeepney (or of the route, if the plate is unknown) see it without your name, so they can answer where to pick it up.</li>
           <li><b>My trips:</b> the trips you finish in trip mode and their fares stay on this phone only. Clear them any time in More → My trips.</li>
-          <li><b>{t("Drivers only:")}</b> the jeepney’s location and passenger count during a trip. Only the latest position is kept; it is hidden when the trip ends. Phone, license and franchise numbers are seen only by the admin.</li>
+          <li><b>{t("Drivers only:")}</b> the jeepney’s location and passenger count during a trip. Only the latest position is kept; it is hidden when the trip ends. In the Android app, sharing continues with the screen off or in another app (a notification shows) and stops when you tap End trip. Phone, license and franchise numbers are seen only by the admin.</li>
           <li><b>{t("Drivers’ trip status")}</b> (loading at terminal, break, refueling, breakdown, last trip) is shown to riders during a trip.</li>
           <li><b>{t("Drivers’ earnings log:")}</b>{' '}{t("collected fares, diesel, boundary and other costs you enter. Only you can see it, not your operator or the admin. Trips, km and hours are counted on your phone.")}</li>
           <li><b>{t("SOS:")}</b>{' '}{t("when a driver presses SOS, the admin sees the driver’s name, plate, phone and location. The emergency contact number is saved on the driver’s phone only.")}</li>

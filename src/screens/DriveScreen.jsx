@@ -13,8 +13,11 @@ import { useWakeLock, wakeLockSupported, say, voiceSupported, PHRASES } from '..
 import { addDriving, addTrip, useDriverDays, dayStats } from '../lib/driverDay.js';
 import { usePrefs, setPrefs, isDataSaver, useDataSaver } from '../lib/prefs.js';
 import { haptic } from '../lib/haptics.js';
+import { t } from '../lib/i18n.js';
 import { useAuth } from '../lib/auth.jsx';
 import DriverFeedback from '../components/DriverFeedback.jsx';
+import AdvisoryBanner from '../components/AdvisoryBanner.jsx';
+import { watchDriverLocation, tracksInBackground, openAppSettings } from '../lib/bgLocation.js';
 import { isDemo } from '../lib/supabase.js';
 import { Avatar, Segmented, navigate } from '../components/ui.jsx';
 
@@ -157,6 +160,7 @@ export default function DriveScreen({ route, userId, driver, visible, jeepneys =
   const [sosOpen, setSosOpen] = useState(false);
   const [me, setMe] = useState(null);
   const [status, setStatus] = useState('');
+  const [needsSettings, setNeedsSettings] = useState(false);
   const [map, setMap] = useState(null);
   const { photos } = useAuth();
   const days = useDriverDays(userId);
@@ -309,7 +313,7 @@ export default function DriveScreen({ route, userId, driver, visible, jeepneys =
   }
 
   function stopWatching() {
-    if (watchId.current != null) navigator.geolocation.clearWatch(watchId.current);
+    watchId.current?.();
     watchId.current = null;
     clearTimeout(seatTimer.current);
   }
@@ -412,7 +416,7 @@ export default function DriveScreen({ route, userId, driver, visible, jeepneys =
   }
 
   function start() {
-    if (!navigator.geolocation) return setStatus('GPS is not available on this device.');
+    if (!navigator.geolocation && !tracksInBackground()) return setStatus('GPS is not available on this device.');
     haptic.success();
     lastSent.current = 0;
     centered.current = false;
@@ -427,10 +431,16 @@ export default function DriveScreen({ route, userId, driver, visible, jeepneys =
     setUnlocked(false);
     setOnTrip(true);
     setStatus('Waiting for GPS…');
-    watchId.current = navigator.geolocation.watchPosition(
-      onPosition,
-      (e) => setStatus(gpsErrorText(e)),
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
+    setNeedsSettings(false);
+    // In the Android app this keeps going with the screen off or in another
+    // app; Android shows this notification until the trip ends.
+    watchId.current = watchDriverLocation(
+      (p) => { setNeedsSettings(false); onPosition(p); },
+      (e) => { setStatus(gpsErrorText(e)); setNeedsSettings(!!e.settings); },
+      {
+        title: t('Sharing your jeepney on the map'),
+        message: t('Riders can see {plate}. Open the app and tap End trip to stop.', { plate: driver.plate }),
+      },
     );
   }
 
@@ -488,6 +498,7 @@ export default function DriveScreen({ route, userId, driver, visible, jeepneys =
         route={route} me={me} jeepneys={others} waiting={waitingOnMap} activeDirection={direction} visible={visible}
         onReady={(m) => { mapRef.current = m; setMap(m); }} padding={{ top: 30, bottom: 460 }}
       />
+      <AdvisoryBanner className="drive-advisories" />
       <button className="sos-float" onClick={() => { haptic.alert(); setSosOpen(true); }} aria-label={t("SOS emergency")}>{t("SOS")}</button>
       <div className="map-float-right drive">
         <MapButtons map={map} onLocate={me ? () => map?.flyTo({ center: me, zoom: 15 }) : undefined} />
@@ -529,6 +540,7 @@ export default function DriveScreen({ route, userId, driver, visible, jeepneys =
             <button className="btn primary big-btn icon-text center" onClick={start}><Icon name="play" size={18} fill="currentColor" />{' '}{t("Start trip")}</button>
           )}
           {status && <p className="hint">{status}</p>}
+          {needsSettings && <button className="btn small" onClick={openAppSettings}>{t('Open location settings')}</button>}
 
           <WaitingAhead groups={waitingAhead} otherDirection={waitingOther} />
           {onTrip && <Gaps gaps={gaps} />}
@@ -571,7 +583,10 @@ export default function DriveScreen({ route, userId, driver, visible, jeepneys =
           )}
           <p className="fineprint">
             While the jeepney moves, the screen locks and announcements are spoken, so you never need to touch the phone
-            (Anti-Distracted Driving Act). {wakeLockSupported() ? t("The screen stays on during a trip.") : t("Keep the screen on during a trip, or riders stop seeing your jeepney.")}{' '}
+            (Anti-Distracted Driving Act).{' '}
+            {tracksInBackground()
+              ? t('Riders keep seeing your jeepney even if the screen turns off or you open another app; a notification shows while it’s on.')
+              : wakeLockSupported() ? t("The screen stays on during a trip.") : t("Keep the screen on during a trip, or riders stop seeing your jeepney.")}{' '}
             {t("Direction switches by itself at each terminal.")}
           </p>
         </section>

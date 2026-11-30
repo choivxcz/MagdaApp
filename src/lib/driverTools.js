@@ -78,5 +78,5 @@ export const PHRASES = {
     ? `Malapit ka sa jeep sa unahan, ${plate}, ${distTl(m)} lang.`
     : `You are close to the jeepney ahead, ${plate}, only ${distEn(m)}.`),
   locked: (lang) => (lang === 'tl' ? 'Nagmamaneho. Naka-lock ang screen. Ingat sa biyahe.' : 'Driving. Screen locked. Drive safely.'),
-  test: (lang) => (lang === 'tl' ? 'Ganito ang boses ng Sakay Laguna.' : 'This is how Sakay Laguna sounds.'),
+  test: (lang) => (lang === 'tl' ? 'Ganito ang boses ng Jeep-inoy.' : 'This is how Jeep-inoy sounds.'),
 };

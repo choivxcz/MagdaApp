@@ -43,6 +43,7 @@ import { say } from '../lib/driverTools.js';
 import { stepLines } from '../lib/tripGuide.js';
 import { useAppSettings, serviceStatus } from '../lib/settings.js';
 import { t, tParts, currentLanguage } from '../lib/i18n.js';
+import AdvisoryBanner from '../components/AdvisoryBanner.jsx';
 
 const AVG_SPEED_MPS = 20 / 3.6; // jeepneys average ~20 km/h with stops
 const SHEET_MIN_PX = 236; // the small panel's height (styles.css --sheet-h)
@@ -401,7 +402,7 @@ export default function MapScreen({ route, jeepneys, error, request, visible, on
       chime();
       if (voice !== 'off') say(text, voice);
       if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try { new Notification('Sakay Laguna', { body: text, tag: 'sakay-arrival' }); } catch { /* not allowed here */ }
+        try { new Notification('Jeep-inoy', { body: text, tag: 'sakay-arrival' }); } catch { /* not allowed here */ }
       }
       setMsg({ kind: 'ok', text });
     },
@@ -784,12 +785,13 @@ export default function MapScreen({ route, jeepneys, error, request, visible, on
             ))}
           </ScrollRow>
         )}
+        {!searchOpen && !pickTarget && <AdvisoryBanner />}
       </div>
 
       <div className="map-float-right">
         <MapButtons map={map} onLocate={locateMe}>
           {showAi && (
-            <button className="ai-fab" onClick={() => setChatOpen(true)} aria-label={t("Ask Sakay AI")} title={t("Ask Sakay AI")}>
+            <button className="ai-fab" onClick={() => setChatOpen(true)} aria-label={t("Ask Jeep-inoy AI")} title={t("Ask Jeep-inoy AI")}>
               <AiLogo size={62} />
             </button>
           )}

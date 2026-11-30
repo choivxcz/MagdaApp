@@ -1,4 +1,4 @@
-// Sakay Laguna service worker (website only; the Android app has its files
+// Jeep-inoy service worker (website only; the Android app has its files
 // built in). Saves mobile data by keeping on the phone:
 //   - the app's own files (each version has a unique name, so cache forever),
 //   - map tiles, fonts and icons from OpenFreeMap (tiles are versioned too),

@@ -237,7 +237,7 @@ export default function CommunityScreen({ route, sub, openOnMap }) {
   const tab = sub === 'chat' ? 'chat' : 'posts';
   return (
     <div className="page">
-      <PageHeader title={t("Community")} subtitle="Routes, terminals and tips from Magdalena – Santa Cruz commuters" />
+      <PageHeader title={t("Community")} subtitle={t("Routes, terminals and tips from fellow commuters")} />
       <div className="page-body">
         <Segmented value={tab} onChange={(t) => navigate(t === 'chat' ? 'community/chat' : 'community')} options={[['posts', 'Posts'], ['chat', 'Chat']]} />
         {isDemo ? (

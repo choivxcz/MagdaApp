@@ -65,8 +65,8 @@ export default function AuthScreen() {
     <div className="auth">
       <div className="auth-brand">
         <Logo size={76} />
-        <h1>{t("Sakay Laguna")}</h1>
-        <p>{t("Magdalena ⇄ Santa Cruz jeepneys, live.")}</p>
+        <h1>{t("Jeep-inoy")}</h1>
+        <p>{t("Your jeepney, live on the map.")}</p>
       </div>
 
       {mode !== 'forgot' && (

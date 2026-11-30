@@ -1,5 +1,5 @@
 /* =====================================================================
-   Sakay Laguna — design tokens
+   Jeep-inoy — design tokens
    Main color: sunset orange. Complement: deep navy (its opposite on the
    color wheel), plus blue/teal for the two directions and violet for the
    passenger's own trip.
@@ -732,9 +732,9 @@ input.switch {
 .admin-jeep-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* =====================================================================
-   Sakay AI assistant
+   Jeep-inoy AI assistant
    ===================================================================== */
-/* Floating Sakay AI button: the mascot itself, gently bobbing over the map. */
+/* Floating Jeep-inoy AI button: the mascot itself, gently bobbing over the map. */
 .ai-fab {
   position: relative; width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
   filter: drop-shadow(0 6px 12px rgb(19 38 63 / 0.35)); animation: ai-float 3.2s ease-in-out infinite;
@@ -1619,3 +1619,30 @@ input.switch {
 .trip-history-card h3 { margin: 4px 4px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .trip-history { border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .trip-history, .lost-list { margin: 0; padding: 0; list-style: none; }
+
+/* Service advisories (admin notices: flood, road closed, fare change…) */
+.advisories { display: flex; flex-direction: column; gap: 6px; max-width: 560px; margin: 8px auto 0; }
+.advisory {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 12px; border-radius: 14px;
+  background: var(--card); color: var(--text); box-shadow: var(--shadow); border-left: 4px solid var(--accent);
+  animation: fade-in 0.2s ease-out;
+}
+.advisory.warning { background: var(--warn-bg); color: var(--warn-text); border-left-color: #d97706; }
+.advisory.urgent { background: var(--danger-soft); color: var(--text); border-left-color: var(--danger); }
+.advisory-icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.advisory.warning .advisory-icon { background: color-mix(in srgb, #d97706 18%, transparent); color: inherit; }
+.advisory.urgent .advisory-icon { background: var(--danger); color: #fff; }
+.advisory-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 13.5px; line-height: 1.35; }
+.advisory-text b { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.advisory-text small { font-size: 12px; opacity: 0.75; }
+.advisory-text .link-btn { align-self: flex-start; padding: 2px 0; color: inherit; text-decoration: underline; }
+.advisory-close {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin: -4px 0; border: 0; border-radius: 50%;
+  background: transparent; color: inherit; opacity: 0.7; cursor: pointer;
+}
+.advisory-close:hover { opacity: 1; background: color-mix(in srgb, currentColor 10%, transparent); }
+@media (max-width: 720px) { .map-top-overlay .advisories { margin-right: 64px; } } /* room for the round map buttons */
+.drive-advisories { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top) + 12px); left: 82px; right: 70px; margin: 0; }
+.advisory-admin-row { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.advisory-admin-row:last-child { border-bottom: 0; }
+.advisory-admin-row .row { flex-wrap: wrap; }

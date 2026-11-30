@@ -2,7 +2,7 @@
 // app, a ready-to-send message, or the steps. Works with Messenger, SMS...
 import { Capacitor } from '@capacitor/core';
 
-export const SITE = 'https://sakay-laguna.vercel.app';
+export const SITE = 'https://jeepinoy.vercel.app';
 const base = () => (typeof window === 'undefined' || Capacitor.isNativePlatform() ? SITE : window.location.origin);
 
 const enc = (p) => `${p.point[0].toFixed(5)},${p.point[1].toFixed(5)}`;
@@ -44,7 +44,7 @@ export function parseTripLink(hash, route) {
 }
 
 export function shareMessage(to, option, fmt) {
-  const head = `How to get to ${to.label} by jeep (Sakay Laguna)`;
+  const head = `How to get to ${to.label} by jeep (Jeep-inoy)`;
   return option ? `${head}: about ${fmt.minutes(option.minutes)}, ${fmt.fare}.` : `${head}.`;
 }
 

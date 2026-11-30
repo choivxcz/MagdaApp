@@ -98,7 +98,7 @@ export default [
   ['To Magdalena', 'Papuntang Magdalena', 'Padulong Magdalena'],
   ['→ Sta. Cruz', '→ Sta. Cruz', '→ Sta. Cruz'],
   ['→ Magdalena', '→ Magdalena', '→ Magdalena'],
-  ['Sakay Laguna', 'Sakay Laguna', 'Sakay Laguna'],
+  ['Jeep-inoy', 'Jeep-inoy', 'Jeep-inoy'],
   ['Sakayan', 'Sakayan', 'Sakayan'],
   ['sakayan', 'sakayan', 'sakayan'],
   ['Transfer', 'Lipat', 'Balhin'],
@@ -158,7 +158,7 @@ export default [
   ['Sign in to save trips.', 'Mag-sign in para mag-save ng biyahe.', 'Mag-sign in aron maka-save og biyahe.'],
   ['Sign in to save places.', 'Mag-sign in para mag-save ng lugar.', 'Mag-sign in aron maka-save og lugar.'],
   ['Trip saved to your Saved tab.', 'Na-save ang biyahe sa Naka-save tab.', 'Na-save ang biyahe sa Na-save nga tab.'],
-  ['Ask Sakay AI', 'Tanungin ang Sakay AI', 'Pangutan-a ang Sakay AI'],
+  ['Ask Jeep-inoy AI', 'Tanungin ang Jeep-inoy AI', 'Pangutan-a ang Jeep-inoy AI'],
   ['Map style', 'Itsura ng mapa', 'Hitsura sa mapa'],
   ['Show landmarks', 'Ipakita ang mga landmark', 'Ipakita ang mga landmark'],
   ['Hide landmarks', 'Itago ang mga landmark', 'Tagoa ang mga landmark'],
@@ -223,7 +223,7 @@ export default [
   ['No one yet', 'Wala pa', 'Wala pa'],
   ['No route found right now', 'Walang nakitang ruta ngayon', 'Walay nakit-ang ruta karon'],
   ['On the road', 'Nasa daan', 'Naa sa dalan'],
-  ['Hi! I’m **Sakay AI**. Ask me how to get anywhere along the route, fares, the next jeepney or free seats — in English or Tagalog.', 'Kumusta! Ako si **Sakay AI**. Itanong mo kung paano pumunta kahit saan sa ruta, pamasahe, susunod na jeep o bakanteng upuan — sa English o Tagalog.', 'Kumusta! Ako si **Sakay AI**. Pangutan-a ko unsaon pag-adto bisan asa sa ruta, pliti, sunod nga jeep o bakante — sa English o Tagalog.'],
+  ['Hi! I’m **Jeep-inoy AI**. Ask me how to get anywhere along the route, fares, the next jeepney or free seats — in English or Tagalog.', 'Kumusta! Ako si **Jeep-inoy AI**. Itanong mo kung paano pumunta kahit saan sa ruta, pamasahe, susunod na jeep o bakanteng upuan — sa English o Tagalog.', 'Kumusta! Ako si **Jeep-inoy AI**. Pangutan-a ko unsaon pag-adto bisan asa sa ruta, pliti, sunod nga jeep o bakante — sa English o Tagalog.'],
 
   // ----- Trip mode -----
   ['You’ve arrived', 'Nandito ka na', 'Ania na ka'],
@@ -366,7 +366,7 @@ export default [
   ['Plan a trip', 'Magplano ng biyahe', 'Magplano og biyahe'],
 
   // ----- Community -----
-  ['Routes, terminals and tips from Magdalena – Santa Cruz commuters', 'Ruta, terminal at tips mula sa mga pasahero ng Magdalena – Santa Cruz', 'Ruta, terminal ug tips gikan sa mga pasahero sa Magdalena – Santa Cruz'],
+  ['Routes, terminals and tips from fellow commuters', 'Ruta, terminal at tips mula sa kapwa pasahero', 'Ruta, terminal ug tips gikan sa kauban nga pasahero'],
   ['Posts', 'Mga post', 'Mga post'],
   ['Chat', 'Chat', 'Chat'],
   ['Know a route that’s not on the map?', 'May alam kang ruta na wala sa mapa?', 'Naa kay nahibaloang ruta nga wala sa mapa?'],
@@ -495,7 +495,7 @@ export default [
   ['Share to other apps', 'Ibahagi sa ibang app', 'Ipaambit sa ubang app'],
   ['Messenger, SMS, Viber…', 'Messenger, SMS, Viber…', 'Messenger, SMS, Viber…'],
   ['Copy link', 'Kopyahin ang link', 'Kopyaha ang link'],
-  ['Opens this trip in Sakay Laguna', 'Binubuksan ang biyaheng ito sa Sakay Laguna', 'Ablihan kining biyahe sa Sakay Laguna'],
+  ['Opens this trip in Jeep-inoy', 'Binubuksan ang biyaheng ito sa Jeep-inoy', 'Ablihan kining biyahe sa Jeep-inoy'],
   ['Copy message', 'Kopyahin ang mensahe', 'Kopyaha ang mensahe'],
   ['Short text with the link', 'Maikling mensahe na may link', 'Mubo nga mensahe nga naay link'],
   ['Copy route steps', 'Kopyahin ang mga hakbang', 'Kopyaha ang mga lakang'],
@@ -508,7 +508,7 @@ export default [
 
   // ----- Offline, install, waiting -----
   ['Offline · Routes, fares and place search still work', 'Offline · Gumagana pa rin ang ruta, pamasahe at paghahanap ng lugar', 'Offline · Mugana gihapon ang ruta, pliti ug pagpangita og lugar'],
-  ['Add Sakay Laguna to your Home Screen', 'Idagdag ang Sakay Laguna sa Home Screen mo', 'Idugang ang Sakay Laguna sa imong Home Screen'],
+  ['Add Jeep-inoy to your Home Screen', 'Idagdag ang Jeep-inoy sa Home Screen mo', 'Idugang ang Jeep-inoy sa imong Home Screen'],
   ['Add to Home Screen', 'Idagdag sa Home Screen', 'Idugang sa Home Screen'],
   ['. It opens full-screen like an app.', '. Bubukas ito nang full-screen na parang app.', '. Moabli kini og full-screen sama sa app.'],
   ['below, then', 'sa ibaba, saka', 'sa ubos, dayon'],
@@ -537,8 +537,8 @@ export default [
   ['Jeepney driver', 'Driver ng jeep', 'Drayber sa jeep'],
 
   // ----- Onboarding and sign in -----
-  ['Magdalena ⇄ Santa Cruz jeepneys, live.', 'Mga jeep ng Magdalena ⇄ Santa Cruz, live.', 'Mga jeep sa Magdalena ⇄ Santa Cruz, live.'],
-  ['Watch jeepneys on the Magdalena – Santa Cruz route move on the map, and know when the next one reaches you.', 'Panoorin ang galaw ng mga jeep sa ruta ng Magdalena – Santa Cruz sa mapa, at alamin kung kailan darating ang susunod.', 'Tan-awa ang lihok sa mga jeep sa ruta sa Magdalena – Santa Cruz sa mapa, ug hibaloa kanus-a moabot ang sunod.'],
+  ['Your jeepney, live on the map.', 'Ang jeep mo, live sa mapa.', 'Ang imong dyip, live sa mapa.'],
+  ['Watch jeepneys on your route move on the map, and know when the next one reaches you.', 'Panoorin ang galaw ng mga jeep sa ruta mo sa mapa, at alamin kung kailan darating ang susunod.', 'Tan-awa ang lihok sa mga dyip sa imong ruta sa mapa, ug hibaloa kanus-a moabot ang sunod.'],
   ['Drivers update how many seats are free, so you can skip the full ones and wait for one with space.', 'Ina-update ng mga driver kung ilan ang bakanteng upuan, kaya puwede mong laktawan ang puno at hintayin ang may espasyo.', 'Gi-update sa mga drayber pila ang bakante, busa malaktawan nimo ang puno ug hulaton ang naay luna.'],
   ['Pick your drop-off and see the estimated fare before you ride, including student, senior and PWD discounts.', 'Piliin ang babaan mo at tingnan ang tantyang pamasahe bago sumakay, kasama ang diskwento ng estudyante, senior at PWD.', 'Pilia ang imong kanaogan ug tan-awa ang banabana nga pliti sa dili pa mosakay, apil ang diskwento sa estudyante, senior ug PWD.'],
   ['Choose your fare type', 'Piliin ang uri ng pamasahe mo', 'Pilia ang klase sa imong pliti'],
@@ -564,15 +564,15 @@ export default [
   ['Save new password', 'I-save ang bagong password', 'I-save ang bag-ong password'],
   ['The two passwords don’t match.', 'Hindi magkapareho ang dalawang password.', 'Dili parehas ang duha ka password.'],
 
-  // ----- Sakay AI -----
-  ['Sakay AI', 'Sakay AI', 'Sakay AI'],
+  // ----- Jeep-inoy AI -----
+  ['Jeep-inoy AI', 'Jeep-inoy AI', 'Jeep-inoy AI'],
   ['Directions, fares, jeepneys · English or Tagalog', 'Direksyon, pamasahe, jeep · English o Tagalog', 'Direksyon, pliti, jeep · English o Tagalog'],
   ['Example questions', 'Halimbawang tanong', 'Pananglitan nga pangutana'],
   ['Your question', 'Ang tanong mo', 'Imong pangutana'],
-  ['Sakay AI is typing', 'Nagta-type ang Sakay AI', 'Nag-type ang Sakay AI'],
+  ['Jeep-inoy AI is typing', 'Nagta-type ang Jeep-inoy AI', 'Nag-type ang Jeep-inoy AI'],
   ['Answered on your phone without the AI', 'Sinagot sa phone mo nang walang AI', 'Gitubag sa imong phone nga walay AI'],
   ['offline answer', 'offline na sagot', 'offline nga tubag'],
-  ['Sakay AI assistant', 'Sakay AI assistant', 'Sakay AI assistant'],
+  ['Jeep-inoy AI assistant', 'Jeep-inoy AI assistant', 'Jeep-inoy AI assistant'],
   ['The AI button on the map for questions about routes and fares', 'Ang AI button sa mapa para sa tanong tungkol sa ruta at pamasahe', 'Ang AI button sa mapa para sa pangutana bahin sa ruta ug pliti'],
 
   // ----- Drive (drivers) -----
@@ -657,7 +657,7 @@ export default [
   ['The earnings log works once the database is connected.', 'Gagana ang talaan ng kita kapag nakakonekta na ang database.', 'Mugana ang listahan sa kita kung konektado na ang database.'],
   // Driver application
   ['Become a driver', 'Maging driver', 'Mahimong drayber'],
-  ['Drive with Sakay Laguna', 'Magmaneho kasama ang Sakay Laguna', 'Pagdrayb uban sa Sakay Laguna'],
+  ['Drive with Jeep-inoy', 'Magmaneho kasama ang Jeep-inoy', 'Pagdrayb uban sa Jeep-inoy'],
   ['Drive with us', 'Magmaneho kasama namin', 'Pagdrayb uban kanamo'],
   ['Riders see your jeepney on the map and how many seats are free.', 'Nakikita ng pasahero ang jeep mo sa mapa at kung ilan ang bakanteng upuan.', 'Makita sa pasahero ang imong jeep sa mapa ug pila ang bakante.'],
   ['An admin checks every application to keep riders safe.', 'Sinusuri ng admin ang bawat aplikasyon para sa kaligtasan ng pasahero.', 'Gisusi sa admin ang matag aplikasyon para sa kaluwasan sa pasahero.'],
@@ -728,13 +728,13 @@ export default [
   ['Questions, ideas, or support the app', 'Tanong, ideya, o suportahan ang app', 'Pangutana, ideya, o suportahi ang app'],
   ['App', 'App', 'App'],
   ['Preferences', 'Mga setting', 'Mga setting'],
-  ['About Sakay Laguna', 'Tungkol sa Sakay Laguna', 'Mahitungod sa Sakay Laguna'],
+  ['About Jeep-inoy', 'Tungkol sa Jeep-inoy', 'Mahitungod sa Jeep-inoy'],
   ['Privacy & data sources', 'Privacy at pinagmulan ng data', 'Privacy ug gigikanan sa data'],
   ['Account', 'Account', 'Account'],
   ['Account & data', 'Account at data', 'Account ug data'],
   ['Photo, name, delete account', 'Litrato, pangalan, burahin ang account', 'Hulagway, ngalan, papason ang account'],
   ['Sign out', 'Mag-sign out', 'Mag-sign out'],
-  ['Sakay Laguna v', 'Sakay Laguna v', 'Sakay Laguna v'],
+  ['Jeep-inoy v', 'Jeep-inoy v', 'Jeep-inoy v'],
   ['· Student project · Not affiliated with LTFRB or any LGU', '· Proyekto ng estudyante · Hindi kaugnay ng LTFRB o anumang LGU', '· Proyekto sa estudyante · Dili konektado sa LTFRB o bisan unsang LGU'],
   // Preferences
   ['Night map is easier on the eyes in the dark and uses no extra load. Auto follows the theme.', 'Mas magaan sa mata ang night map sa dilim at walang dagdag na load. Sumusunod ang Auto sa tema.', 'Mas sayon sa mata ang night map sa kangitngit ug walay dugang nga load. Mosunod ang Auto sa tema.'],
@@ -818,7 +818,7 @@ export default [
   ['Thank you! The team will read it.', 'Salamat! Babasahin ito ng team.', 'Salamat! Basahon kini sa team.'],
   ['Sign in to send feedback from the app.', 'Mag-sign in para magpadala ng feedback mula sa app.', 'Mag-sign in aron makapadala og feedback gikan sa app.'],
   ['Support the developer', 'Suportahan ang developer', 'Suportahi ang developer'],
-  ['Sakay Laguna is a free student project. Every bit helps keep it free and running.', 'Libreng proyekto ng estudyante ang Sakay Laguna. Malaking tulong ang kahit kaunti para manatili itong libre.', 'Libre nga proyekto sa estudyante ang Sakay Laguna. Dako nga tabang ang bisan gamay aron magpabilin kining libre.'],
+  ['Jeep-inoy is a free student project. Every bit helps keep it free and running.', 'Libreng proyekto ng estudyante ang Jeep-inoy. Malaking tulong ang kahit kaunti para manatili itong libre.', 'Libre nga proyekto sa estudyante ang Jeep-inoy. Dako nga tabang ang bisan gamay aron magpabilin kining libre.'],
   // Guidelines
   ['Community is for real, useful commute information around Magdalena, Pagsanjan and Santa Cruz. Be kind and helpful.', 'Ang Komunidad ay para sa totoo at kapaki-pakinabang na impormasyon sa pagbiyahe sa Magdalena, Pagsanjan at Santa Cruz. Maging mabait at matulungin.', 'Ang Komunidad para sa tinuod ug mapuslanon nga impormasyon sa pagbiyahe sa Magdalena, Pagsanjan ug Santa Cruz. Pagmabination ug matinabangon.'],
   ['Share what’s true.', 'Ibahagi ang totoo.', 'Ipaambit ang tinuod.'],
@@ -878,7 +878,7 @@ export default [
   ['Sharing your trip live', 'Ibinabahagi nang live ang biyahe mo', 'Gipaambit og live ang imong biyahe'],
   ['Sign in to share your trip live.', 'Mag-sign in para maibahagi nang live ang biyahe mo.', 'Mag-sign in aron maipaambit og live ang imong biyahe.'],
   ['Anyone with this link sees where you are until you arrive or stop sharing (at most 3 hours). They see your first name only.', 'Makikita ng may hawak ng link kung nasaan ka hanggang makarating ka o ihinto mo ang pagbabahagi (hanggang 3 oras). Unang pangalan mo lang ang makikita nila.', 'Makita sa naay link kung asa ka hangtod makaabot ka o hunongon nimo ang pagpaambit (hangtod 3 ka oras). Imong unang ngalan ra ang ilang makita.'],
-  ['Follow my jeepney trip to {place} live on Sakay Laguna:', 'Sundan nang live ang biyahe ko papunta sa {place} sa Sakay Laguna:', 'Sunda og live ang akong biyahe padulong sa {place} sa Sakay Laguna:'],
+  ['Follow my jeepney trip to {place} live on Jeep-inoy:', 'Sundan nang live ang biyahe ko papunta sa {place} sa Jeep-inoy:', 'Sunda og live ang akong biyahe padulong sa {place} sa Jeep-inoy:'],
   ['my destination', 'pupuntahan ko', 'akong adtoan'],
   ['With a short message', 'May kasamang maikling mensahe', 'Uban sa mubo nga mensahe'],
   ['Stop sharing', 'Ihinto ang pagbabahagi', 'Hunonga ang pagpaambit'],
@@ -940,4 +940,23 @@ export default [
   ['No trips yet. Plan a trip on the Map and tap Start: when you arrive, it shows up here.', 'Wala pang biyahe. Magplano ng biyahe sa Mapa at i-tap ang Simulan: lalabas ito rito pagdating mo.', 'Wala pay biyahe. Magplano og biyahe sa Mapa ug i-tap ang Sugdi: mogawas kini dinhi pag-abot nimo.'],
   ['Clear all your trips from this phone?', 'Burahin lahat ng biyahe mo sa phone na ito?', 'Papason tanang imong biyahe niining phone?'],
   ['Clear trip history', 'Burahin ang kasaysayan ng biyahe', 'Papason ang kasaysayan sa biyahe'],
+  // ----- Service advisories (schema section 18) -----
+  ['Flood', 'Baha', 'Baha'],
+  ['Road closed / road works', 'Sarado ang daan / may ginagawa', 'Sirado ang dalan / naay gibuhat'],
+  ['Heavy traffic', 'Matinding trapik', 'Grabe nga trapik'],
+  ['Fare change', 'Pagbabago sa pamasahe', 'Kausaban sa pliti'],
+  ['No trips', 'Walang biyahe', 'Walay biyahe'],
+  ['Weather', 'Panahon', 'Panahon'],
+  ['Notice', 'Paalala', 'Pahibalo'],
+  ['Info', 'Impormasyon', 'Impormasyon'],
+  ['Warning', 'Babala', 'Pasidaan'],
+  ['Urgent', 'Agaran', 'Dinalian'],
+  ['Until {time}', 'Hanggang {time}', 'Hangtod {time}'],
+  ['+{n} more', '+{n} pa', '+{n} pa'],
+  ['Hide this notice', 'Itago ang paalalang ito', 'Tagoa kining pahibalo'],
+  // ----- Driver: tracking with the screen off -----
+  ['Sharing your jeepney on the map', 'Ipinapakita ang jeep mo sa mapa', 'Gipakita ang imong dyip sa mapa'],
+  ['Riders can see {plate}. Open the app and tap End trip to stop.', 'Nakikita ng mga pasahero ang {plate}. Buksan ang app at i-tap ang Tapusin ang biyahe para huminto.', 'Makita sa mga pasahero ang {plate}. Ablihi ang app ug i-tap ang Tapuson ang biyahe aron mohunong.'],
+  ['Riders keep seeing your jeepney even if the screen turns off or you open another app; a notification shows while it’s on.', 'Patuloy na nakikita ng mga pasahero ang jeep mo kahit mamatay ang screen o magbukas ka ng ibang app; may notification habang naka-on ito.', 'Padayon nga makita sa mga pasahero ang imong dyip bisan mapalong ang screen o moabli ka og laing app; naay notification samtang naka-on kini.'],
+  ['Open location settings', 'Buksan ang settings ng lokasyon', 'Ablihi ang settings sa lokasyon'],
 ];

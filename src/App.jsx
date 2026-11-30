@@ -100,7 +100,7 @@ function Shell() {
   // A shared-trip link works for anyone, without onboarding or signing in.
   if (following) return <Suspense fallback={<div className="splash"><Logo size={84} /></div>}><FollowScreen token={sub} route={route} /></Suspense>;
   if (gate === 'onboarding') return <Onboarding />;
-  if (gate === 'loading') return <div className="splash"><Logo size={84} /><p>Sakay Laguna</p></div>;
+  if (gate === 'loading') return <div className="splash"><Logo size={84} /><p>Jeep-inoy</p></div>;
   if (gate === 'recovery') return <NewPasswordScreen />;
   if (gate === 'auth') return <>{toast}<AuthScreen /></>;
 

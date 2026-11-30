@@ -5,7 +5,7 @@ import { t } from '../lib/i18n.js';
 
 export const GREETING = {
   role: 'assistant',
-  text: t("Hi! I’m **Sakay AI**. Ask me how to get anywhere along the route, fares, the next jeepney or free seats — in English or Tagalog."),
+  text: t("Hi! I’m **Jeep-inoy AI**. Ask me how to get anywhere along the route, fares, the next jeepney or free seats — in English or Tagalog."),
 };
 
 const SUGGESTIONS = [
@@ -60,11 +60,11 @@ export default function AssistantSheet({ chat, onSend, onShowTrip, onClose }) {
 
   return (
     <div className="driver-backdrop" onClick={onClose}>
-      <section className="assistant-sheet" role="dialog" aria-modal="true" aria-label={t("Sakay AI assistant")} onClick={(e) => e.stopPropagation()}>
+      <section className="assistant-sheet" role="dialog" aria-modal="true" aria-label={t("Jeep-inoy AI assistant")} onClick={(e) => e.stopPropagation()}>
         <header className="assistant-head">
           <AiLogo size={42} className="assistant-badge" />
           <div className="assistant-title">
-            <b>{t("Sakay AI")}</b>
+            <b>{t("Jeep-inoy AI")}</b>
             <span className="sub">{t("Directions, fares, jeepneys · English or Tagalog")}</span>
           </div>
           <button className="icon-btn" onClick={onClose} aria-label={t("Close")}><Icon name="close" size={20} /></button>
@@ -88,7 +88,7 @@ export default function AssistantSheet({ chat, onSend, onShowTrip, onClose }) {
           {chat.busy && (
             <div className="bubble-row assistant">
               <AiLogo size={30} className="bubble-avatar thinking" />
-              <div className="bubble assistant typing" aria-label={t("Sakay AI is typing")}><i /><i /><i /></div>
+              <div className="bubble assistant typing" aria-label={t("Jeep-inoy AI is typing")}><i /><i /><i /></div>
             </div>
           )}
         </div>

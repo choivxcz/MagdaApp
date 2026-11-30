@@ -1,5 +1,5 @@
 {
-  "name": "sakay-laguna",
+  "name": "jeepinoy",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -22,6 +22,7 @@
     "deploy:web": "vercel deploy --prod --yes"
   },
   "dependencies": {
+    "@capacitor-community/background-geolocation": "1.3.1",
     "@capacitor/android": "^8.6.0",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.0",

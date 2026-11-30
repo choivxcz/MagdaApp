@@ -147,7 +147,7 @@ export function Logo({ size = 40 }) {
   );
 }
 
-// Sakay AI mascot: a chat bubble with a jeepney face (roof visor, headlight
+// Jeep-inoy AI mascot: a chat bubble with a jeepney face (roof visor, headlight
 // eyes, grille smile) and a sparkle, on a navy circle. Same as public/ai-logo.svg.
 export function AiLogo({ size = 40, className = '' }) {
   const id = useId().replace(/:/g, '');

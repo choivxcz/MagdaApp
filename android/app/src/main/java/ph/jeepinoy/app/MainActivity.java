@@ -1,4 +1,4 @@
-package ph.sakaylaguna.app;
+package ph.jeepinoy.app;
 
 import com.getcapacitor.BridgeActivity;
 

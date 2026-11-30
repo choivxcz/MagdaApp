@@ -7,7 +7,7 @@ const SLIDES = [
   {
     icon: 'bus',
     title: 'See jeepneys live',
-    text: t("Watch jeepneys on the Magdalena – Santa Cruz route move on the map, and know when the next one reaches you."),
+    text: t("Watch jeepneys on your route move on the map, and know when the next one reaches you."),
   },
   {
     icon: 'seat',

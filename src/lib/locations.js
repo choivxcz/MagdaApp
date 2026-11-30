@@ -1,7 +1,8 @@
 // Reading and writing jeepney positions and seats.
 // Riders POLL this table every few seconds instead of holding a live
 // connection, so the free plan's 200-connection limit does not apply.
-import { supabase } from './supabase.js';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
+import { supabase, supabaseUrl, supabaseKey } from './supabase.js';
 import { demoJeepneys } from './demo.js';
 
 const STALE_AFTER_MS = 2 * 60 * 1000; // hide jeepneys silent for 2+ minutes
@@ -83,6 +84,27 @@ export async function fetchJeepneyUpdates(route, since) {
 
 export const STALE_MS = STALE_AFTER_MS;
 
+// In the Android app, Android slows down web requests from an app that is in
+// the background (after about 5 minutes), which would freeze the jeepney on
+// riders' maps. Its native HTTP is not slowed, so positions go out that way.
+const NATIVE = Capacitor.isNativePlatform();
+export async function nativeUpsert(row, http = CapacitorHttp) {
+  const { data: { session } } = await supabase.auth.getSession();
+  const res = await http.post({
+    url: `${supabaseUrl}/rest/v1/jeepney_locations?on_conflict=driver_id`,
+    headers: {
+      apikey: supabaseKey,
+      Authorization: `Bearer ${session?.access_token ?? supabaseKey}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates,return=minimal',
+    },
+    data: row,
+  });
+  if (res.status < 300) return { error: null };
+  const body = typeof res.data === 'string' ? (() => { try { return JSON.parse(res.data); } catch { return { message: res.data }; } })() : res.data;
+  return { error: { message: body?.message || `Server answered ${res.status}` } };
+}
+
 // Plate number, route and seat capacity are filled in by the database
 // from the driver's approved record, so a driver cannot fake them.
 export async function sendLocation({ userId, direction, coords, seatsTaken, tripStatus = 'on_trip', lastTrip = false }) {
@@ -97,7 +119,7 @@ export async function sendLocation({ userId, direction, coords, seatsTaken, trip
     seats_taken: seatsTaken,
     is_active: true,
   };
-  const upsert = (r) => supabase.from('jeepney_locations').upsert(r, { onConflict: 'driver_id' });
+  const upsert = (r) => (NATIVE ? nativeUpsert(r) : supabase.from('jeepney_locations').upsert(r, { onConflict: 'driver_id' }));
   let { error } = await upsert(hasStatusColumns ? { ...row, trip_status: tripStatus, last_trip: lastTrip } : row);
   if (error && hasStatusColumns && missingColumn(error)) {
     hasStatusColumns = false;

@@ -1,6 +1,6 @@
 // Email links (confirm sign-up, reset password) come back to the app here.
 //
-// On the phone app, Supabase redirects to ph.sakaylaguna.app://auth/callback,
+// On the phone app, Supabase redirects to ph.jeepinoy.app://auth/callback,
 // Android opens the app, and we read the sign-in tokens from that link.
 // On the website, Supabase redirects back to the site and supabase-js reads
 // the tokens from the address bar by itself.
@@ -13,12 +13,12 @@ export const isNative = Capacitor.isNativePlatform();
 // Where email links should send people. Add both in Supabase:
 // Authentication -> URL Configuration -> Redirect URLs.
 export const AUTH_REDIRECT_URL = isNative
-  ? 'ph.sakaylaguna.app://auth/callback'
+  ? 'ph.jeepinoy.app://auth/callback'
   : `${window.location.origin}${window.location.pathname}`;
 
 // Reads tokens or errors from a link like
-//   ph.sakaylaguna.app://auth/callback#access_token=...&refresh_token=...&type=signup
-//   ph.sakaylaguna.app://auth/callback?error=access_denied&error_description=...
+//   ph.jeepinoy.app://auth/callback#access_token=...&refresh_token=...&type=signup
+//   ph.jeepinoy.app://auth/callback?error=access_denied&error_description=...
 // and signs the user in. Returns { type, error }.
 export async function handleAuthLink(url) {
   const params = new URLSearchParams();
@@ -56,7 +56,7 @@ export async function handleAuthLink(url) {
 export function listenForAuthLinks(onResult) {
   if (!isNative || !supabase) return () => {};
   const handle = App.addListener('appUrlOpen', async ({ url }) => {
-    if (!url.startsWith('ph.sakaylaguna.app://auth')) return;
+    if (!url.startsWith('ph.jeepinoy.app://auth')) return;
     onResult(await handleAuthLink(url));
   });
   return () => {

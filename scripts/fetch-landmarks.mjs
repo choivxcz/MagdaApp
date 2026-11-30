@@ -76,7 +76,7 @@ async function overpass() {
     try {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'SakayLaguna-landmarks/1.0' },
+        headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'Jeepinoy-landmarks/1.0' },
         body: `data=${encodeURIComponent(query)}`,
         signal: AbortSignal.timeout(120000),
       });

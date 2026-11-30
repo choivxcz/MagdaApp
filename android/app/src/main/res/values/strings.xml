@@ -1,7 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Sakay Laguna</string>
-    <string name="title_activity_main">Sakay Laguna</string>
-    <string name="package_name">ph.sakaylaguna.app</string>
-    <string name="custom_url_scheme">ph.sakaylaguna.app</string>
+    <string name="app_name">Jeep-inoy</string>
+    <string name="title_activity_main">Jeep-inoy</string>
+    <string name="package_name">ph.jeepinoy.app</string>
+    <string name="custom_url_scheme">ph.jeepinoy.app</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Trip sharing</string>
 </resources>

@@ -1,4 +1,4 @@
-// POST /api/assistant: the Sakay AI chat (Vercel serverless function).
+// POST /api/assistant: the Jeep-inoy AI chat (Vercel serverless function).
 // Needs GEMINI_API_KEY in the Vercel project's Environment Variables.
 // Without it the app answers with its built-in offline assistant instead.
 import { handleAssistant } from './_agent.js';

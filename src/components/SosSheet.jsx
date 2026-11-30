@@ -37,7 +37,7 @@ export default function SosSheet({ driver, point, onClose }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const message = `SOS mula kay ${driver.full_name} (jeep ${driver.plate}), Sakay Laguna. `
+  const message = `SOS mula kay ${driver.full_name} (jeep ${driver.plate}), Jeep-inoy. `
     + (point ? `Lokasyon: ${mapsLink(point)}` : 'Hindi alam ang lokasyon.')
     + ` Oras: ${new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}`;
   const number = (prefs.emergencyContact ?? '').replace(/[^\d+]/g, '');

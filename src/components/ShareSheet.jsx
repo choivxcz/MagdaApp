@@ -8,6 +8,7 @@ import { fareText } from './Journey.jsx';
 import { DIRECTIONS } from '../lib/directions.js';
 import { landmarks } from '../lib/landmarkData.js';
 import { haptic } from '../lib/haptics.js';
+import { t } from '../lib/i18n.js';
 
 export default function ShareSheet({ from, to, option, fareType, onClose }) {
   const [done, setDone] = useState('');
@@ -56,7 +57,7 @@ export default function ShareSheet({ from, to, option, fareType, onClose }) {
           )}
           <button className="menu-row" onClick={() => run('link')}>
             <span className="menu-icon"><Icon name="link" size={20} /></span>
-            <span className="menu-text"><span className="menu-title">{t("Copy link")}</span><span className="menu-sub">{t("Opens this trip in Sakay Laguna")}</span></span>
+            <span className="menu-text"><span className="menu-title">{t("Copy link")}</span><span className="menu-sub">{t("Opens this trip in Jeep-inoy")}</span></span>
           </button>
           <button className="menu-row" onClick={() => run('message')}>
             <span className="menu-icon"><Icon name="chat" size={20} /></span>

@@ -57,7 +57,7 @@ export default function AdminMfa({ state, onVerified }) {
     for (const f of list?.all ?? []) {
       if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id });
     }
-    const { data, error: e } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Sakay Laguna admin ${new Date().toISOString().slice(0, 10)}` });
+    const { data, error: e } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Jeep-inoy admin ${new Date().toISOString().slice(0, 10)}` });
     setBusy(false);
     if (e) return setError(e.message);
     setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
@@ -73,7 +73,7 @@ export default function AdminMfa({ state, onVerified }) {
           <b>{state === 'needs-code' ? 'Enter your verification code' : 'Turn on 2-step verification'}</b>
           <span className="sub">
             {state === 'needs-code'
-              ? 'Open your authenticator app and type the 6-digit code for Sakay Laguna.'
+              ? 'Open your authenticator app and type the 6-digit code for Jeep-inoy.'
               : 'Admin tools need a code from an authenticator app, so a stolen password alone can’t be used.'}
           </span>
         </div>

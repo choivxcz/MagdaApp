@@ -1,4 +1,4 @@
--- Sakay Laguna database setup.
+-- Jeep-inoy database setup.
 -- Run once in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
 
 -- 1. Approved drivers. The admin adds rows here (Table Editor), so
@@ -2347,3 +2347,121 @@ end;
 $$;
 revoke all on function public.admin_lost_items() from public, anon;
 grant execute on function public.admin_lost_items() to authenticated;
+
+
+-- =====================================================================
+-- 18. Service advisories: the admin posts a short notice (flood, road
+--     closed, fare change, no trips today…) that shows as a banner for
+--     everyone until it ends. The admin may add Tagalog and Bisaya
+--     versions; the app falls back to the main message.
+-- =====================================================================
+
+create table if not exists public.advisories (
+  id          bigint generated always as identity primary key,
+  kind        text not null check (kind in ('flood', 'road', 'traffic', 'fare', 'no_trips', 'weather', 'other')),
+  level       text not null default 'info' check (level in ('info', 'warning', 'urgent')),
+  message     text not null check (char_length(message) between 5 and 300),
+  message_tl  text check (char_length(message_tl) <= 300),
+  message_ceb text check (char_length(message_ceb) <= 300),
+  starts_at   timestamptz not null default now(),
+  ends_at     timestamptz not null,
+  created_by  uuid references auth.users (id) on delete set null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  check (ends_at > starts_at)
+);
+create index if not exists advisories_ends_at_idx on public.advisories (ends_at);
+alter table public.advisories enable row level security;
+revoke all on public.advisories from anon, authenticated;
+
+-- What the app shows: only advisories running now, most urgent first.
+-- Compact keys keep the download tiny (checked every 10 minutes).
+create or replace function public.active_advisories()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
+           'id', a.id, 'kind', a.kind, 'level', a.level, 'msg', a.message,
+           'tl', a.message_tl, 'ceb', a.message_ceb, 'until', extract(epoch from a.ends_at)::bigint))
+         order by case a.level when 'urgent' then 0 when 'warning' then 1 else 2 end, a.starts_at desc), '[]'::jsonb)
+    from (select * from public.advisories x where x.starts_at <= now() and x.ends_at > now() order by x.starts_at desc limit 5) a;
+$$;
+revoke all on function public.active_advisories() from public;
+grant execute on function public.active_advisories() to anon, authenticated;
+
+-- Admin: add (p_id null) or change an advisory. Runs at most 31 days.
+create or replace function public.admin_save_advisory(
+  p_id bigint, p_kind text, p_level text, p_message text, p_message_tl text, p_message_ceb text,
+  p_starts_at timestamptz, p_ends_at timestamptz
+)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_id bigint;
+  v_start timestamptz := coalesce(p_starts_at, now());
+begin
+  if not public.is_admin() then raise exception 'Admins only.'; end if;
+  if char_length(trim(coalesce(p_message, ''))) < 5 then raise exception 'Write the message (at least 5 letters).'; end if;
+  if p_ends_at is null or p_ends_at <= v_start then raise exception 'The end time must be after the start.'; end if;
+  if p_ends_at > v_start + interval '31 days' then raise exception 'An advisory can run for 31 days at most.'; end if;
+  if p_id is null then
+    insert into public.advisories (kind, level, message, message_tl, message_ceb, starts_at, ends_at, created_by)
+    values (p_kind, coalesce(p_level, 'info'), trim(p_message), nullif(trim(p_message_tl), ''), nullif(trim(p_message_ceb), ''), v_start, p_ends_at, auth.uid())
+    returning id into v_id;
+  else
+    update public.advisories
+       set kind = p_kind, level = coalesce(p_level, 'info'), message = trim(p_message),
+           message_tl = nullif(trim(p_message_tl), ''), message_ceb = nullif(trim(p_message_ceb), ''),
+           starts_at = v_start, ends_at = p_ends_at, updated_at = now()
+     where id = p_id
+    returning id into v_id;
+    if v_id is null then raise exception 'Advisory not found.'; end if;
+  end if;
+  return v_id;
+end;
+$$;
+revoke all on function public.admin_save_advisory(bigint, text, text, text, text, text, timestamptz, timestamptz) from public, anon;
+grant execute on function public.admin_save_advisory(bigint, text, text, text, text, text, timestamptz, timestamptz) to authenticated;
+
+-- Admin: stop an advisory now.
+create or replace function public.admin_end_advisory(p_id bigint)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then raise exception 'Admins only.'; end if;
+  update public.advisories set ends_at = now(), updated_at = now() where id = p_id and ends_at > now();
+end;
+$$;
+revoke all on function public.admin_end_advisory(bigint) from public, anon;
+grant execute on function public.admin_end_advisory(bigint) to authenticated;
+
+-- Admin: running and upcoming advisories, then the last 20 that ended.
+create or replace function public.admin_advisories()
+returns table (id bigint, kind text, level text, message text, message_tl text, message_ceb text,
+               starts_at timestamptz, ends_at timestamptz, running boolean)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then raise exception 'Admins only.'; end if;
+  return query
+    (select a.id, a.kind, a.level, a.message, a.message_tl, a.message_ceb, a.starts_at, a.ends_at, a.starts_at <= now()
+       from public.advisories a where a.ends_at > now() order by a.starts_at)
+    union all
+    (select a.id, a.kind, a.level, a.message, a.message_tl, a.message_ceb, a.starts_at, a.ends_at, false
+       from public.advisories a where a.ends_at <= now() order by a.ends_at desc limit 20);
+end;
+$$;
+revoke all on function public.admin_advisories() from public, anon;
+grant execute on function public.admin_advisories() to authenticated;

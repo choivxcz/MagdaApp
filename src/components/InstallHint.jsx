@@ -26,7 +26,7 @@ export default function InstallHint() {
   return (
     <div className="install-hint" role="note">
       <div>
-        <b>{t("Add Sakay Laguna to your Home Screen")}</b>
+        <b>{t("Add Jeep-inoy to your Home Screen")}</b>
         <span>{t("Tap")}{' '}<ShareIcon /> <b>{t("Share")}</b>{' '}{t("below, then")}{' '}<b>{t("Add to Home Screen")}</b>{t(". It opens full-screen like an app.")}</span>
       </div>
       <button className="icon-btn small" onClick={() => setPrefs({ installHintDismissed: true })} aria-label={t("Dismiss")}><Icon name="close" size={16} /></button>

@@ -9,14 +9,14 @@ const env = need('VITE_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY');
 const admin = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
 const targets = {
-  'Phone app': 'ph.sakaylaguna.app://auth/callback',
-  'Website (iPhone & computers)': 'https://sakay-laguna.vercel.app/',
+  'Phone app': 'ph.jeepinoy.app://auth/callback',
+  'Website (iPhone & computers)': 'https://jeepinoy.vercel.app/',
   'Website on this computer': 'http://localhost:5173/',
 };
 
 let ok = true;
 for (const [label, redirectTo] of Object.entries(targets)) {
-  const email = `linkcheck-${Date.now()}@sakaylaguna.test`;
+  const email = `linkcheck-${Date.now()}@jeepinoy.test`;
   const { data, error } = await admin.auth.admin.generateLink({
     type: 'signup', email, password: `Lc-${Math.random().toString(36).slice(2)}!`, options: { redirectTo },
   });

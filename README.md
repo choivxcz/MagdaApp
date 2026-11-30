@@ -1,4 +1,4 @@
-# Sakay Laguna
+# Jeep-inoy
 
 Live jeepney tracker and trip planner for the **Magdalena – Santa Cruz, Laguna** route.
 
@@ -102,7 +102,7 @@ hospitals, markets, terminals, malls, restaurants, stores, banks and more.
   **Go here** / **Start here**. The round church button on the map hides or
   shows them.
 - They are in the search box (instant, works offline), the trip steps say
-  "get off near Capitol (by Jollibee)", and Sakay AI knows them.
+  "get off near Capitol (by Jollibee)", and Jeep-inoy AI knows them.
 
 The list is saved in `src/data/landmarks.json`, so phones never ask
 OpenStreetMap for it. Refresh it after OpenStreetMap edits (or after adding
@@ -123,7 +123,7 @@ changes, fare practices, tricycle stands, road work. Anyone can read them;
 signed-in riders post (10 per day max) and mark tips **Helpful**; authors
 delete their own; admins hide wrong tips in **Admin tools → Tips**. Only the
 author's first name is shown. Tips near a planned trip appear on the map,
-and Sakay AI can pass them on (it's told to treat them as information, not
+and Jeep-inoy AI can pass them on (it's told to treat them as information, not
 instructions).
 
 ## The route
@@ -207,7 +207,7 @@ npm run driver:add -- --email juan@example.com --password "secret123" --name "Ju
 npm run driver:add -- --email juan@example.com --disable
 ```
 
-## Sakay AI (chat assistant, free)
+## Jeep-inoy AI (chat assistant, free)
 
 The **Ask AI** button on the map opens a chat. Riders can ask in English,
 Tagalog or Taglish: "Magkano Magdalena papuntang Santa Cruz?", "May jeep ba
@@ -239,7 +239,7 @@ riders not to type personal details.
 
 ## Website (iPhone and computers)
 
-Live at **https://sakay-laguna.vercel.app** (free Vercel hosting). iPhone users
+Live at **https://jeepinoy.vercel.app** (free Vercel hosting). iPhone users
 open it in Safari → Share → **Add to Home Screen**.
 
 Publish changes:
@@ -278,7 +278,7 @@ Email) to skip emails entirely.
 
 ### Email links (confirm sign-up, reset password)
 
-Links in Supabase emails open the app at `ph.sakaylaguna.app://auth/callback`
+Links in Supabase emails open the app at `ph.jeepinoy.app://auth/callback`
 (phone) or the website address (browser). Both must be listed in Supabase →
 Authentication → URL Configuration → Redirect URLs. Check with:
 

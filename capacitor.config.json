@@ -1,5 +1,8 @@
 {
-  "appId": "ph.sakaylaguna.app",
-  "appName": "Sakay Laguna",
-  "webDir": "dist"
+  "appId": "ph.jeepinoy.app",
+  "appName": "Jeep-inoy",
+  "webDir": "dist",
+  "android": {
+    "useLegacyBridge": true
+  }
 }

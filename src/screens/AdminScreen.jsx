@@ -16,6 +16,7 @@ import routeData from '../data/route-magdalena-santa-cruz.json';
 import { useAppSettings, adminSetSetting, refreshSettings } from '../lib/settings.js';
 import { adminDriverRatings, adminLostItems, TAG_LABELS, LOST_STATUS } from '../lib/rides.js';
 import { DIRECTIONS, DIRECTION_KEYS } from '../lib/directions.js';
+import { adminAdvisories, adminSaveAdvisory, adminEndAdvisory, ADVISORY_KINDS, ADVISORY_LEVELS } from '../lib/advisories.js';
 
 const DRIVER_FILTERS = [
   ['pending', 'Pending'],
@@ -61,8 +62,8 @@ export default function AdminScreen() {
       <PageHeader title="Admin tools" back="more" />
       <div className="page-body">
         <p className="fineprint mfa-ok"><Icon name="shield" size={14} /> 2-step verification on</p>
-        <Segmented value={tab} onChange={setTab} options={[['drivers', 'Drivers'], ['reports', 'Rides'], ['community', 'Community'], ['tips', 'Tips'], ['sos', 'SOS'], ['feedback', 'Feedback'], ['settings', 'Settings']]} />
-        {tab === 'drivers' ? <Drivers onChange={reloadMe} /> : tab === 'reports' ? <Reports /> : tab === 'community' ? <CommunityAdmin /> : tab === 'tips' ? <Tips /> : tab === 'settings' ? <SettingsAdmin /> : tab === 'feedback' ? <FeedbackAdmin /> : <SosAlerts />}
+        <Segmented value={tab} onChange={setTab} options={[['drivers', 'Drivers'], ['reports', 'Rides'], ['community', 'Community'], ['tips', 'Tips'], ['sos', 'SOS'], ['feedback', 'Feedback'], ['notices', 'Notices'], ['settings', 'Settings']]} />
+        {tab === 'drivers' ? <Drivers onChange={reloadMe} /> : tab === 'reports' ? <Reports /> : tab === 'community' ? <CommunityAdmin /> : tab === 'tips' ? <Tips /> : tab === 'settings' ? <SettingsAdmin /> : tab === 'feedback' ? <FeedbackAdmin /> : tab === 'notices' ? <AdvisoriesAdmin /> : <SosAlerts />}
       </div>
     </div>
   );
@@ -427,6 +428,152 @@ function EditPost({ post, onSave, onCancel }) {
 }
 
 // First / last trip times and contact details shown in the app.
+// Service advisories: a banner for everyone (flood, road closed, fare change…).
+const pad2 = (n) => String(n).padStart(2, '0');
+const toLocalInput = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+const fmtWhen = (iso) => new Date(iso).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' });
+const END_PRESETS = [['3 hours', 3], ['Tonight (11 PM)', 'tonight'], ['1 day', 24], ['3 days', 72], ['1 week', 168]];
+const emptyAdvisory = () => ({ id: null, kind: 'road', level: 'warning', message: '', messageTl: '', messageCeb: '', startsAt: '', endsAt: toLocalInput(new Date(Date.now() + 3 * 3600e3)) });
+
+function AdvisoriesAdmin() {
+  const [rows, setRows] = useState(null);
+  const [form, setForm] = useState(emptyAdvisory);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const load = useCallback(async () => {
+    try {
+      setRows(await adminAdvisories());
+    } catch (e) {
+      setMsg({ kind: 'warn', text: e.message });
+    }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  function preset(p) {
+    const base = form.startsAt ? new Date(form.startsAt) : new Date();
+    let end;
+    if (p === 'tonight') {
+      end = new Date(base);
+      end.setHours(23, 0, 0, 0);
+      if (end <= base) end.setDate(end.getDate() + 1);
+    } else {
+      end = new Date(base.getTime() + p * 3600e3);
+    }
+    setForm({ ...form, endsAt: toLocalInput(end) });
+  }
+
+  async function save(e) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    try {
+      await adminSaveAdvisory({
+        ...form,
+        startsAt: form.startsAt ? new Date(form.startsAt).toISOString() : null,
+        endsAt: form.endsAt ? new Date(form.endsAt).toISOString() : null,
+      });
+      setMsg({ kind: 'ok', text: form.id ? 'Saved.' : 'Posted. Riders and drivers see it within 10 minutes (right away when they open the app).' });
+      setForm(emptyAdvisory());
+      load();
+    } catch (err) {
+      setMsg({ kind: 'warn', text: err.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function end(a) {
+    if (!window.confirm('Stop showing this notice now?')) return;
+    try {
+      await adminEndAdvisory(a.id);
+      load();
+    } catch (err) {
+      setMsg({ kind: 'warn', text: err.message });
+    }
+  }
+
+  const fromRow = (a) => ({ kind: a.kind, level: a.level, message: a.message, messageTl: a.message_tl ?? '', messageCeb: a.message_ceb ?? '' });
+  const edit = (a) => setForm({ id: a.id, ...fromRow(a), startsAt: toLocalInput(new Date(a.starts_at)), endsAt: toLocalInput(new Date(a.ends_at)) });
+  const now = new Date();
+  const active = rows?.filter((a) => new Date(a.ends_at) > now) ?? [];
+  const ended = rows?.filter((a) => new Date(a.ends_at) <= now) ?? [];
+
+  return (
+    <>
+      <form className="card form" onSubmit={save}>
+        <b>{form.id ? 'Edit notice' : 'Post a notice'}</b>
+        <p className="fineprint">Shown as a banner on the Map and Drive tabs until it ends. Keep it short: what happened, where, and what to do.</p>
+        <div className="fare-inputs two">
+          <label><small>Type</small>
+            <select value={form.kind} onChange={set('kind')}>
+              {Object.keys(ADVISORY_KINDS).map((k) => <option key={k} value={k}>{ADVISORY_KINDS[k].label}</option>)}
+            </select>
+          </label>
+          <label><small>How important</small>
+            <select value={form.level} onChange={set('level')}>
+              {Object.keys(ADVISORY_LEVELS).map((k) => <option key={k} value={k}>{ADVISORY_LEVELS[k]}</option>)}
+            </select>
+          </label>
+        </div>
+        <label className="field"><span className="label">Message (English or any language)</span>
+          <textarea rows={2} value={form.message} maxLength={300} onChange={set('message')} placeholder="e.g. Flood near Pagsanjan bridge. Jeepneys use the Lumban road; expect a 20 min delay." />
+        </label>
+        <label className="field"><span className="label">Tagalog (optional)</span>
+          <textarea rows={2} value={form.messageTl} maxLength={300} onChange={set('messageTl')} placeholder="Shown to people using the app in Tagalog" />
+        </label>
+        <label className="field"><span className="label">Bisaya (optional)</span>
+          <textarea rows={2} value={form.messageCeb} maxLength={300} onChange={set('messageCeb')} placeholder="Shown to people using the app in Bisaya" />
+        </label>
+        <div className="fare-inputs two">
+          <label><small>Starts (empty = now)</small><input type="datetime-local" value={form.startsAt} onChange={set('startsAt')} /></label>
+          <label><small>Ends</small><input type="datetime-local" value={form.endsAt} onChange={set('endsAt')} required /></label>
+        </div>
+        <div className="chip-wrap">
+          {END_PRESETS.map(([label, p]) => <button type="button" key={label} className="chip" onClick={() => preset(p)}>{label}</button>)}
+        </div>
+        {msg && <p className={msg.kind}>{msg.text}</p>}
+        <div className="row">
+          <button className="btn primary" disabled={busy}>{busy ? 'Saving…' : form.id ? 'Save changes' : 'Post notice'}</button>
+          {form.id && <button type="button" className="link-btn small" onClick={() => setForm(emptyAdvisory())}>Cancel edit</button>}
+        </div>
+      </form>
+
+      <div className="filter-chips">
+        <span className="label">Running and upcoming</span>
+        <button className="icon-btn small refresh" onClick={load} aria-label="Refresh"><Icon name="refresh" size={16} /></button>
+      </div>
+      {rows === null ? <Skeleton rows={2} /> : active.length === 0 ? <p className="hint">No notices right now.</p> : (
+        <div className="card">
+          {active.map((a) => (
+            <div key={a.id} className="advisory-admin-row">
+              <span><b>{ADVISORY_KINDS[a.kind]?.label ?? a.kind}</b> · {ADVISORY_LEVELS[a.level]} · {a.running ? `until ${fmtWhen(a.ends_at)}` : `starts ${fmtWhen(a.starts_at)}`}</span>
+              <span className="body-text">{a.message}</span>
+              {(a.message_tl || a.message_ceb) && <span className="sub">{[a.message_tl && 'Tagalog', a.message_ceb && 'Bisaya'].filter(Boolean).join(' and ')} added</span>}
+              <div className="row">
+                <button className="btn small" onClick={() => edit(a)}>Edit</button>
+                <button className="link-btn small danger-text" onClick={() => end(a)}>End now</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {ended.length > 0 && (
+        <details className="card">
+          <summary className="label">Ended ({ended.length})</summary>
+          {ended.map((a) => (
+            <div key={a.id} className="advisory-admin-row">
+              <span className="sub">{ADVISORY_KINDS[a.kind]?.label ?? a.kind} · ended {fmtWhen(a.ends_at)}</span>
+              <span className="body-text">{a.message}</span>
+              <div className="row"><button className="link-btn small" onClick={() => setForm({ ...emptyAdvisory(), ...fromRow(a) })}>Post again</button></div>
+            </div>
+          ))}
+        </details>
+      )}
+    </>
+  );
+}
+
 function SettingsAdmin() {
   const settings = useAppSettings();
   useEffect(() => { refreshSettings(); }, []);

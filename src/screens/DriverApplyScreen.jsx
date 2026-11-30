@@ -111,7 +111,7 @@ export default function DriverApplyScreen() {
 
         {!status && (
           <div className="card intro">
-            <b>{t("Drive with Sakay Laguna")}</b>
+            <b>{t("Drive with Jeep-inoy")}</b>
             <ul>
               <li>{t("Riders see your jeepney on the map and how many seats are free.")}</li>
               <li>{t("Your location is shared only while you’re on a trip.")}</li>

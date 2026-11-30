@@ -9,13 +9,13 @@ const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url
 
 describe('AI server: who may call it', () => {
   it('allows the real website and the phone apps', () => {
-    for (const o of ['https://sakay-laguna.vercel.app', 'https://localhost', 'capacitor://localhost', undefined]) {
+    for (const o of ['https://jeepinoy.vercel.app', 'https://sakay-laguna.vercel.app', 'https://localhost', 'capacitor://localhost', undefined]) {
       expect(originAllowed(o)).toBe(true);
     }
   });
 
   it('blocks look-alike Vercel projects and local pages in production', () => {
-    for (const o of ['https://sakay-laguna-evil.vercel.app', 'https://sakay-laguna.vercel.app.evil.com', 'http://192.168.1.5:5173', 'http://localhost:3000', 'null']) {
+    for (const o of ['https://jeepinoy-evil.vercel.app', 'https://jeepinoy.vercel.app.evil.com', 'https://sakay-laguna-evil.vercel.app', 'http://192.168.1.5:5173', 'http://localhost:3000', 'null']) {
       expect(originAllowed(o)).toBe(false);
     }
   });
@@ -26,7 +26,7 @@ describe('AI server: who may call it', () => {
   });
 
   it('refuses a blocked origin before doing any work', async () => {
-    const r = await handleAssistant({ method: 'POST', origin: 'https://sakay-laguna-evil.vercel.app', ip: '1', body: {}, env: { GEMINI_API_KEY: 'x' } });
+    const r = await handleAssistant({ method: 'POST', origin: 'https://jeepinoy-evil.vercel.app', ip: '1', body: {}, env: { GEMINI_API_KEY: 'x' } });
     expect(r.status).toBe(403);
     expect(r.headers['Access-Control-Allow-Origin']).toBeUndefined();
   });

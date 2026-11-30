@@ -128,7 +128,7 @@ export async function deleteMyAccount(userId) {
 
 // A new password must be at least 8 characters and not one of the
 // passwords attackers try first. Returns a message, or '' when it's fine.
-const COMMON = ['password', 'password1', '12345678', '123456789', '1234567890', 'qwertyui', 'iloveyou', 'sakaylaguna', 'magdalena', 'santacruz', 'abcd1234', 'qwerty123', '11111111', '00000000'];
+const COMMON = ['password', 'password1', '12345678', '123456789', '1234567890', 'qwertyui', 'iloveyou', 'sakaylaguna', 'jeepinoy', 'magdalena', 'santacruz', 'abcd1234', 'qwerty123', '11111111', '00000000'];
 export function passwordProblem(password, email = '') {
   const p = String(password ?? '');
   if (p.length < 8) return 'Use at least 8 characters.';

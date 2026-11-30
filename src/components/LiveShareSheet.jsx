@@ -10,7 +10,7 @@ import { t } from '../lib/i18n.js';
 export default function LiveShareSheet({ token, to, onStop, onClose }) {
   const [done, setDone] = useState('');
   const link = followLink(token);
-  const message = t('Follow my jeepney trip to {place} live on Sakay Laguna:', { place: to?.label ?? t('my destination') });
+  const message = t('Follow my jeepney trip to {place} live on Jeep-inoy:', { place: to?.label ?? t('my destination') });
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };

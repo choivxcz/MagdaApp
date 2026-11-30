@@ -9,7 +9,7 @@ const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, opts);
 const anon = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, opts);
 
-const email = `selftest-${Date.now()}@sakay-laguna.test`;
+const email = `selftest-${Date.now()}@jeepinoy.test`;
 const password = `T3st-${Math.random().toString(36).slice(2)}!`;
 let userId = null;
 let failures = 0;

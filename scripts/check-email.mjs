@@ -9,7 +9,7 @@ if (!email) {
   process.exit(1);
 }
 // Same destination as real reset emails from the app.
-const redirect = encodeURIComponent('ph.sakaylaguna.app://auth/callback');
+const redirect = encodeURIComponent('ph.jeepinoy.app://auth/callback');
 const res = await fetch(`${env.VITE_SUPABASE_URL}/auth/v1/recover?redirect_to=${redirect}`, {
   method: 'POST',
   headers: { apikey: env.VITE_SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },

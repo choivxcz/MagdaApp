@@ -63,7 +63,7 @@ export default function FollowScreen({ token, route }) {
         padding={{ top: 20, bottom: 220 }}
       />
       <section className="follow-card" aria-live="polite">
-        <div className="follow-brand"><Logo size={26} /><span>Sakay Laguna</span></div>
+        <div className="follow-brand"><Logo size={26} /><span>Jeep-inoy</span></div>
         {share === undefined && !error && <p className="hint">{t('Loading…')}</p>}
         {error && <p className="warn">{error}</p>}
         {share === null && <p className="warn">{t('This link is no longer active. Shared trips stop after a day.')}</p>}
